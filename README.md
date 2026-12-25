@@ -77,7 +77,7 @@ nu update-dsin-nushell.nu --check
 nu update-dsin-nushell.nu
 
 # Rebuild pinned to a specific version and push to GHCR
-nu update-dsin-nushell.nu --version 0.117.0 --push
+nu update-dsin-nushell.nu --version 0.118.0 --push
 ```
 
 ## Compiling the Textbook (PDF, EPUB3 & Web Book)

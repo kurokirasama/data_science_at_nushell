@@ -5,7 +5,7 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Luis Gómez Guzmán" />
-  <meta name="dcterms.date" content="2026-11-24" />
+  <meta name="dcterms.date" content="2026-12-25" />
   <title>Polyglot Data Modeling</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230f172a%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22central%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-size=%2216%22 font-weight=%22bold%22 fill=%22%2338bdf8%22>&gt;_</text></svg>">
   <script>
@@ -49,7 +49,7 @@ pre.numberSource code > span > a:first-child::before
     color: #aaaaaa;
   }
 pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-div.sourceCode
+div.sourceCode, :not(pre) > code.sourceCode
   {  background-color: #ececec; }
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -215,20 +215,22 @@ href="12-chapter-references.html#ref-cortez2009">Cortez et al.,
 <p>We concatenate both datasets into a single unified table
 (<code>wine-both.csv</code>), creating a categorical <code>type</code>
 feature and saving to disk:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> red <span class="op">=</span> <span class="bu">open</span> wine<span class="at">-red</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">insert</span> <span class="kw">type</span> <span class="st">&quot;red&quot;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> white <span class="op">=</span> <span class="bu">open</span> wine<span class="at">-white</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">insert</span> <span class="kw">type</span> <span class="st">&quot;white&quot;</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> both <span class="op">=</span> <span class="va">$red</span> <span class="op">|</span> <span class="bu">append</span> <span class="va">$white</span></span>
+<div class="sourceCode" id="cb3"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> red <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-red</span>.<span class="bu">csv</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">insert</span> <span class="kw">type</span> <span class="st">&quot;red&quot;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> white <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-white</span>.<span class="bu">csv</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">insert</span> <span class="kw">type</span> <span class="st">&quot;white&quot;</span></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="va">$both</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> both <span class="op">=</span> <span class="va">$red</span> <span class="op">|</span> <span class="bu">append</span> <span class="va">$white</span></span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="va">$both</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> wine<span class="at">-both-generated</span>.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="va">$both</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="va">$both</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> wine<span class="at">-both-generated</span>.<span class="bu">csv</span></span></code></pre></div>
 <p>Next, we check the class balance (<code>red</code> versus
 <code>white</code>) with <code>histogram</code>:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">histogram</span> <span class="kw">type</span></span>
+<div class="sourceCode" id="cb4"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">histogram</span> <span class="kw">type</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">histogram</span> <span class="kw">type</span></span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> wine_type_distribution.<span class="bu">csv</span></span></code></pre></div>
 <p>Before fitting any statistical model, we plot the empirical
@@ -333,21 +335,22 @@ stream. First, we slice 200 observations from
 <code>quality</code> so only the 11 continuous physicochemical
 measurements remain, serialize a headerless CSV matrix, and call
 <code>tapkee</code>:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> sample_w <span class="op">=</span> <span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">200</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="va">$sample_w</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">reject</span> <span class="kw">type</span> quality</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">to csv</span> <span class="at">--noheaders</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> wine_matrix.<span class="bu">csv</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> tk_cmd <span class="op">=</span> [</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;-i&quot;</span> <span class="st">&quot;wine_matrix.csv&quot;</span> <span class="st">&quot;-o&quot;</span> <span class="st">&quot;wine_pca_raw.csv&quot;</span></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;-m&quot;</span> <span class="st">&quot;pca&quot;</span> <span class="st">&quot;-td&quot;</span> <span class="st">&quot;2&quot;</span> <span class="st">&quot;--delimiter&quot;</span> <span class="st">&quot;,&quot;</span></span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>]</span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="bu">tapkee</span> ...<span class="va">$tk_cmd</span></span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> wine_pca_raw.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">lines</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> sample_w <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">200</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="va">$sample_w</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">reject</span> <span class="kw">type</span> quality</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">to csv</span> <span class="at">--noheaders</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> wine_matrix.<span class="bu">csv</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> tk_cmd <span class="op">=</span> [</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;-i&quot;</span> <span class="st">&quot;wine_matrix.csv&quot;</span> <span class="st">&quot;-o&quot;</span> <span class="st">&quot;wine_pca_raw.csv&quot;</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;-m&quot;</span> <span class="st">&quot;pca&quot;</span> <span class="st">&quot;--td&quot;</span> <span class="st">&quot;2&quot;</span> <span class="st">&quot;--delimiter&quot;</span> <span class="st">&quot;,&quot;</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="bu">tapkee</span> ...<span class="va">$tk_cmd</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> wine_pca_raw.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">lines</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span></span></code></pre></div>
 <p>Inspecting the raw output shows plain comma-separated coordinate
 pairs (<code>-1.67715,-16.4492</code>) with neither headers nor row
 identifiers. Because <code>tapkee</code> preserves input row order, we
@@ -411,7 +414,7 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb11-1"><a href="#cb
 <span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> tk_args <span class="op">=</span> [</span>
 <span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;-i&quot;</span> <span class="va">$tmp_in</span> <span class="st">&quot;-o&quot;</span> <span class="va">$tmp_out</span></span>
-<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;-m&quot;</span> <span class="va">$norm_m</span> <span class="st">&quot;-td&quot;</span> (<span class="va">$target_dim</span> <span class="op">|</span> <span class="bu">into string</span>)</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;-m&quot;</span> <span class="va">$norm_m</span> <span class="st">&quot;--td&quot;</span> (<span class="va">$target_dim</span> <span class="op">|</span> <span class="bu">into string</span>)</span>
 <span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;--delimiter&quot;</span> <span class="st">&quot;,&quot;</span></span>
 <span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>  ]</span>
 <span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>  <span class="bu">tapkee</span> ...<span class="va">$tk_args</span></span>
@@ -468,7 +471,7 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb12-1"><a href="#cb
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;total_sulfur_dioxide&quot;</span> <span class="st">&quot;density&quot;</span> <span class="st">&quot;ph&quot;</span> <span class="st">&quot;sulphates&quot;</span> <span class="st">&quot;alcohol&quot;</span></span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>]</span>
 <span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> pca_res <span class="op">=</span> <span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> pca_res <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">first</span> <span class="dv">200</span></span>
 <span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">tapkee</span><span class="at">-reduce</span> <span class="at">--method</span> pca <span class="at">--cols</span> <span class="va">$features</span></span>
 <span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">select</span> <span class="kw">type</span> quality dim_1 dim_2</span>
@@ -480,7 +483,7 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb12-1"><a href="#cb
 computes a two-dimensional non-linear manifold embedding through the
 exact same interface:</p>
 <div class="sourceCode" id="cb13"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> tsne_res <span class="op">=</span> <span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> tsne_res <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">first</span> <span class="dv">150</span></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">tapkee</span><span class="at">-reduce</span> <span class="at">--method</span> t<span class="at">-sne</span> <span class="at">--cols</span> <span class="va">$features</span></span>
 <span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">select</span> <span class="kw">type</span> quality dim_1 dim_2</span>
@@ -550,7 +553,7 @@ while writing full 2D scores (<code>pca$x[, 1:2]</code>) to
 <p>Executing <code>Rscript pca_wine.R | from csv</code> converts R’s
 text stream into a typed Nushell table:</p>
 <div class="sourceCode" id="cb16"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> pca_r <span class="op">=</span> <span class="bu">Rscript</span> pca_wine.R <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> pca_r <span class="op">=</span> <span class="bu">Rscript</span> pca_wine.R <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="va">$pca_r</span></span>
 <span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -617,7 +620,7 @@ orthogonal components and stores row projections (<code>pc1</code>,
 agree to two decimal places on both marginal and cumulative
 variance:</p>
 <div class="sourceCode" id="cb19"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> pca_py <span class="op">=</span> <span class="bu">python3</span> pca_wine.py <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> pca_py <span class="op">=</span> <span class="bu">python3</span> pca_wine.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="va">$pca_py</span></span></code></pre></div>
 <h3 data-number="9.2.4"
@@ -719,9 +722,9 @@ three length measurements (<code>Length1</code>, <code>Length2</code>,
 whereas two orthogonal components preserve
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>≈</mo><mn>0.87</mn></mrow><annotation encoding="application/x-tex">R^2 \approx 0.87</annotation></semantics></math>:</p>
 <div class="sourceCode" id="cb22"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="bu">python3</span> vif_pcr_fish.py <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="bu">python3</span> vif_pcr_fish.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> fish_vif_py.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">sort</span><span class="at">-by</span> vif <span class="at">-r</span></span></code></pre></div>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> fish_vif_py.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">sort</span><span class="at">-by</span> vif <span class="at">-r</span></span></code></pre></div>
 <p>We cross-validate the same PCR comparison in R via
 <code>vif_pcr_fish.R</code>:</p>
 <div class="sourceCode" id="cb23"><pre
@@ -760,7 +763,7 @@ and <code>lm(y ~ pca$x[, 1:2])</code> regresses fish weight onto those
 two orthogonal scores before streaming the comparison table to
 <code>stdout()</code>:</p>
 <div class="sourceCode" id="cb25"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> vif_pcr_fish.R <span class="op">|</span> <span class="bu">from csv</span></span></code></pre></div>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> vif_pcr_fish.R <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span></code></pre></div>
 <h2 data-number="9.3" id="clustering"><span
 class="header-section-number">9.3</span> Clustering</h2>
 <p><strong>Clustering</strong> partitions unlabeled observations into
@@ -870,10 +873,10 @@ and <code>quality</code>, and Nushell parses the returned stream via
 <code>from csv</code> to cross-tabulate clusters against true wine
 varieties in Polars:</p>
 <div class="sourceCode" id="cb28"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> raw_km <span class="op">=</span> <span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> raw_km <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">to csv</span></span>
 <span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">python3</span> kmeans_cluster.py <span class="at">--k</span> <span class="dv">2</span> <span class="at">--exclude</span> <span class="st">&quot;type,quality&quot;</span></span>
-<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">from csv</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="va">$raw_km</span></span>
 <span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">select</span> <span class="kw">type</span> quality alcohol volatile_acidity cluster</span>
@@ -934,7 +937,7 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb30-1"><a href="#cb
 <span id="cb30-30"><a href="#cb30-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;--exclude&quot;</span> <span class="va">$lbl</span></span>
 <span id="cb30-31"><a href="#cb30-31" aria-hidden="true" tabindex="-1"></a>    ...<span class="va">$cols_flag</span></span>
 <span id="cb30-32"><a href="#cb30-32" aria-hidden="true" tabindex="-1"></a>  ]</span>
-<span id="cb30-33"><a href="#cb30-33" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> res <span class="op">=</span> <span class="bu">python3</span> <span class="va">$py_km</span> ...<span class="va">$km_args</span> <span class="op">|</span> <span class="bu">from csv</span></span>
+<span id="cb30-33"><a href="#cb30-33" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> res <span class="op">=</span> <span class="bu">python3</span> <span class="va">$py_km</span> ...<span class="va">$km_args</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb30-34"><a href="#cb30-34" aria-hidden="true" tabindex="-1"></a>  <span class="bu">rm</span> <span class="at">-f</span> <span class="va">$tmp_in</span></span>
 <span id="cb30-35"><a href="#cb30-35" aria-hidden="true" tabindex="-1"></a>  <span class="va">$res</span></span>
 <span id="cb30-36"><a href="#cb30-36" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
@@ -954,7 +957,7 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb31-1"><a href="#cb
 <span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;total_sulfur_dioxide&quot;</span> <span class="st">&quot;density&quot;</span> <span class="st">&quot;ph&quot;</span> <span class="st">&quot;sulphates&quot;</span> <span class="st">&quot;alcohol&quot;</span></span>
 <span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>]</span>
 <span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> clustered <span class="op">=</span> <span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> clustered <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> kmeans<span class="at">-cluster</span> <span class="at">--k</span> <span class="dv">2</span> <span class="at">--cols</span> <span class="va">$features</span></span>
 <span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a><span class="va">$clustered</span></span>
@@ -1022,7 +1025,7 @@ cluster sizes (<code>km$size</code>), within-cluster dispersion
 (<code>table(df$cluster, df$type)</code>) into a two-row CSV summary
 emitted to <code>stdout()</code>:</p>
 <div class="sourceCode" id="cb34"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> km_r <span class="op">=</span> <span class="bu">Rscript</span> cluster_wine.R <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> km_r <span class="op">=</span> <span class="bu">Rscript</span> cluster_wine.R <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="va">$km_r</span></span>
 <span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -1075,7 +1078,7 @@ pairwise distance overhead, exporting row labels at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">K = 2</annotation></semantics></math>
 and streaming the 4-row metric table to <code>sys.stdout</code>:</p>
 <div class="sourceCode" id="cb37"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> km_py <span class="op">=</span> <span class="bu">python3</span> cluster_wine.py <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> km_py <span class="op">=</span> <span class="bu">python3</span> cluster_wine.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="va">$km_py</span></span>
 <span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -1129,7 +1132,7 @@ variance-minimizing dendrogram, and <code>cutree(hc, k = 3)</code>
 slices the tree into three morphological groups whose dominant
 biological species are summarized via <code>max.col(tab)</code>:</p>
 <div class="sourceCode" id="cb40"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> hc_r <span class="op">=</span> <span class="bu">Rscript</span> hclust_fish.R <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> hc_r <span class="op">=</span> <span class="bu">Rscript</span> hclust_fish.R <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="va">$hc_r</span></span>
 <span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -1177,7 +1180,7 @@ deterministic Ward merges, persists specimen assignments at
 and streams Silhouette scores for every cut level to
 <code>sys.stdout</code>:</p>
 <div class="sourceCode" id="cb43"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> hc_py <span class="op">=</span> <span class="bu">python3</span> hclust_fish.py <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> hc_py <span class="op">=</span> <span class="bu">python3</span> hclust_fish.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a><span class="va">$hc_py</span></span></code></pre></div>
 <h3 data-number="9.3.4"
@@ -1253,7 +1256,7 @@ internal indices simultaneously, and
 <code>pd.DataFrame(rows).to_csv(sys.stdout, index=False)</code> emits a
 tidy 5-row evaluation table that we rank directly in Nushell:</p>
 <div class="sourceCode" id="cb46"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> eval_b <span class="op">=</span> <span class="bu">python3</span> cluster_eval.py <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> eval_b <span class="op">=</span> <span class="bu">python3</span> cluster_eval.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a><span class="va">$eval_b</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> banco_cluster_eval.<span class="bu">csv</span></span>
 <span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -1437,7 +1440,7 @@ core/border points to non-negative cluster IDs and anomalies to
 group-level morphological averages streamed to
 <code>sys.stdout</code>:</p>
 <div class="sourceCode" id="cb52"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="bu">python3</span> dbscan_fish.py <span class="op">|</span> <span class="bu">from csv</span></span></code></pre></div>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="bu">python3</span> dbscan_fish.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span></code></pre></div>
 <p>Notice how heavy pike and perch outliers (<code>avg_weight</code>
 above 1,000 g) are cleanly quarantined into cluster <code>-1</code>
 (<code>Noise / Outliers</code>) rather than distorting the main
@@ -1482,7 +1485,7 @@ extracts observation-level silhouette widths (<code>sil[, 3]</code>),
 and <code>fit_pam$clusinfo[, 1]</code> reports exact cluster
 cardinalities to standard output:</p>
 <div class="sourceCode" id="cb55"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> pam_fish.R <span class="op">|</span> <span class="bu">from csv</span></span></code></pre></div>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> pam_fish.R <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span></code></pre></div>
 <h2 data-number="9.4" id="regression-predicting-wine-quality"><span
 class="header-section-number">9.4</span> Regression: Predicting Wine
 Quality</h2>
@@ -1553,7 +1556,7 @@ test rows, format every record into
 <code>&lt;quality&gt; |f &lt;col&gt;:&lt;val&gt;</code> lines, and check
 the resulting text file:</p>
 <div class="sourceCode" id="cb58"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> data <span class="op">=</span> <span class="bu">open</span> wine<span class="at">-white</span>.<span class="bu">csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> data <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-white</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> train <span class="op">=</span> <span class="va">$data</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">3500</span></span>
 <span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -1747,12 +1750,12 @@ class="header-section-number">9.4.1.3</span> Comparative Rerun with
 exact 3,500/1,398 regression experiment through
 <code>vw-regress</code>:</p>
 <div class="sourceCode" id="cb64"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> wine<span class="at">-white</span>.<span class="bu">csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-white</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">first</span> <span class="dv">1</span></span>
 <span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">to</span><span class="at">-vw</span> <span class="at">--target</span> quality</span>
 <span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">each</span> { <span class="bu">str substring</span> <span class="fl">0..64</span> }</span>
 <span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> data <span class="op">=</span> <span class="bu">open</span> wine<span class="at">-white</span>.<span class="bu">csv</span></span>
+<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> data <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-white</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb64-7"><a href="#cb64-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb64-8"><a href="#cb64-8" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> train <span class="op">=</span> <span class="va">$data</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">3500</span></span>
 <span id="cb64-9"><a href="#cb64-9" aria-hidden="true" tabindex="-1"></a></span>
@@ -1769,7 +1772,7 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb64-1"><a href="#cb
 <code>wine_vw_predictions.csv</code>, we summarize held-out Mean
 Absolute Error (MAE) and mean signed bias directly in Nushell:</p>
 <div class="sourceCode" id="cb65"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> preds <span class="op">=</span> <span class="bu">open</span> wine_vw_predictions.<span class="bu">csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> preds <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> wine_vw_predictions.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> mae_v <span class="op">=</span> <span class="va">$preds.abs_error</span> <span class="op">|</span> <span class="bu">math avg</span> <span class="op">|</span> <span class="bu">math round</span> <span class="at">-p</span> <span class="dv">4</span></span>
 <span id="cb65-4"><a href="#cb65-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -1859,15 +1862,16 @@ predictors
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">\alpha = 0.01</annotation></semantics></math>)
 by effect magnitude:</p>
 <div class="sourceCode" id="cb68"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> regress_wine.R <span class="op">|</span> <span class="bu">from csv</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> wine_regression_r.<span class="bu">csv</span></span>
-<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> sig <span class="op">=</span> <span class="bu">open</span> wine_regression_r.<span class="bu">csv</span></span>
-<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="kw">where</span> p_value <span class="op">&lt;</span> <span class="fl">0.01</span></span>
-<span id="cb68-5"><a href="#cb68-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">sort</span><span class="at">-by</span> t_stat <span class="at">-r</span></span>
-<span id="cb68-6"><a href="#cb68-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb68-7"><a href="#cb68-7" aria-hidden="true" tabindex="-1"></a><span class="va">$sig</span></span>
-<span id="cb68-8"><a href="#cb68-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb68-9"><a href="#cb68-9" aria-hidden="true" tabindex="-1"></a><span class="va">$sig</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> wine_significant_predictors.<span class="bu">csv</span></span></code></pre></div>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> regress_wine.R <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> wine_regression_r.<span class="bu">csv</span></span>
+<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> sig <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> wine_regression_r.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
+<span id="cb68-5"><a href="#cb68-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="kw">where</span> p_value <span class="op">&lt;</span> <span class="fl">0.01</span></span>
+<span id="cb68-6"><a href="#cb68-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">sort</span><span class="at">-by</span> t_stat <span class="at">-r</span></span>
+<span id="cb68-7"><a href="#cb68-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb68-8"><a href="#cb68-8" aria-hidden="true" tabindex="-1"></a><span class="va">$sig</span></span>
+<span id="cb68-9"><a href="#cb68-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb68-10"><a href="#cb68-10" aria-hidden="true" tabindex="-1"></a><span class="va">$sig</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> wine_significant_predictors.<span class="bu">csv</span></span></code></pre></div>
 <h3 data-number="9.4.3"
 id="penalized-ridge-and-ensemble-regression-with-python"><span
 class="header-section-number">9.4.3</span> Penalized Ridge and Ensemble
@@ -1956,9 +1960,10 @@ Nushell compare parametric and non-parametric generalization in one
 line:</li>
 </ol>
 <div class="sourceCode" id="cb71"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a>python regress_wine.py <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a>python regress_wine.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb71-3"><a href="#cb71-3" aria-hidden="true" tabindex="-1"></a>python regress_wine.py <span class="op">|</span> <span class="bu">from csv</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> wine_regression_py.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb71-3"><a href="#cb71-3" aria-hidden="true" tabindex="-1"></a>python regress_wine.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
+<span id="cb71-4"><a href="#cb71-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> wine_regression_py.<span class="bu">csv</span></span></code></pre></div>
 <h2 data-number="9.5" id="supervised-classification"><span
 class="header-section-number">9.5</span> Supervised Classification</h2>
 <p>Supervised classification learns a discrete decision rule
@@ -1997,30 +2002,31 @@ pre-processing step explicitly, and inspect the schema of
 <div class="sourceCode" id="cb72"><pre
 class="sourceCode nu"><code class="sourceCode nu"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="bu">mkdir</span> <span class="op">/</span>tmp<span class="op">/</span>skll_demo<span class="op">/</span>train <span class="op">/</span>tmp<span class="op">/</span>skll_demo<span class="op">/</span>test</span>
 <span id="cb72-2"><a href="#cb72-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb72-3"><a href="#cb72-3" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> red <span class="op">=</span> <span class="bu">open</span> wine<span class="at">-red</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">insert</span> <span class="kw">type</span> <span class="st">&quot;red&quot;</span></span>
-<span id="cb72-4"><a href="#cb72-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb72-5"><a href="#cb72-5" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> n_red <span class="op">=</span> <span class="va">$red</span> <span class="op">|</span> <span class="bu">length</span></span>
-<span id="cb72-6"><a href="#cb72-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb72-7"><a href="#cb72-7" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> white_s <span class="op">=</span> <span class="bu">open</span> wine<span class="at">-white</span>.<span class="bu">csv</span></span>
-<span id="cb72-8"><a href="#cb72-8" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">insert</span> <span class="kw">type</span> <span class="st">&quot;white&quot;</span></span>
-<span id="cb72-9"><a href="#cb72-9" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">first</span> <span class="va">$n_red</span></span>
-<span id="cb72-10"><a href="#cb72-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb72-11"><a href="#cb72-11" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> bal <span class="op">=</span> <span class="va">$red</span></span>
-<span id="cb72-12"><a href="#cb72-12" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">append</span> <span class="va">$white_s</span></span>
-<span id="cb72-13"><a href="#cb72-13" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">enumerate</span></span>
-<span id="cb72-14"><a href="#cb72-14" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">each</span> { <span class="op">|</span>r<span class="op">|</span> <span class="va">$r.item</span> <span class="op">|</span> <span class="bu">insert</span> <span class="bu">id</span> <span class="va">$r.index</span> }</span>
-<span id="cb72-15"><a href="#cb72-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb72-16"><a href="#cb72-16" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> n_test <span class="op">=</span> (<span class="va">$bal</span> <span class="op">|</span> <span class="bu">length</span>) <span class="op">*</span> <span class="fl">0.2</span> <span class="op">|</span> <span class="bu">into int</span></span>
-<span id="cb72-17"><a href="#cb72-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb72-18"><a href="#cb72-18" aria-hidden="true" tabindex="-1"></a><span class="va">$bal</span> <span class="op">|</span> <span class="bu">first</span> <span class="va">$n_test</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> <span class="op">/</span>tmp<span class="op">/</span>skll_demo<span class="op">/</span>test<span class="op">/</span>features.<span class="bu">csv</span></span>
-<span id="cb72-19"><a href="#cb72-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb72-20"><a href="#cb72-20" aria-hidden="true" tabindex="-1"></a><span class="va">$bal</span> <span class="op">|</span> <span class="bu">skip</span> <span class="va">$n_test</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> <span class="op">/</span>tmp<span class="op">/</span>skll_demo<span class="op">/</span>train<span class="op">/</span>features.<span class="bu">csv</span></span>
-<span id="cb72-21"><a href="#cb72-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb72-22"><a href="#cb72-22" aria-hidden="true" tabindex="-1"></a><span class="bu">rm</span> <span class="at">-rf</span> <span class="op">/</span>tmp<span class="op">/</span>skll_demo</span>
-<span id="cb72-23"><a href="#cb72-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb72-24"><a href="#cb72-24" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> train<span class="op">/</span>features.<span class="bu">csv</span></span>
-<span id="cb72-25"><a href="#cb72-25" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">select</span> <span class="bu">id</span> <span class="kw">type</span> alcohol volatile_acidity chlorides</span>
-<span id="cb72-26"><a href="#cb72-26" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">first</span> <span class="dv">3</span></span></code></pre></div>
+<span id="cb72-3"><a href="#cb72-3" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> red <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-red</span>.<span class="bu">csv</span></span>
+<span id="cb72-4"><a href="#cb72-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">insert</span> <span class="kw">type</span> <span class="st">&quot;red&quot;</span></span>
+<span id="cb72-5"><a href="#cb72-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb72-6"><a href="#cb72-6" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> n_red <span class="op">=</span> <span class="va">$red</span> <span class="op">|</span> <span class="bu">length</span></span>
+<span id="cb72-7"><a href="#cb72-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb72-8"><a href="#cb72-8" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> white_s <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-white</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
+<span id="cb72-9"><a href="#cb72-9" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">insert</span> <span class="kw">type</span> <span class="st">&quot;white&quot;</span></span>
+<span id="cb72-10"><a href="#cb72-10" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">first</span> <span class="va">$n_red</span></span>
+<span id="cb72-11"><a href="#cb72-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb72-12"><a href="#cb72-12" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> bal <span class="op">=</span> <span class="va">$red</span></span>
+<span id="cb72-13"><a href="#cb72-13" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">append</span> <span class="va">$white_s</span></span>
+<span id="cb72-14"><a href="#cb72-14" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">enumerate</span></span>
+<span id="cb72-15"><a href="#cb72-15" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">each</span> { <span class="op">|</span>r<span class="op">|</span> <span class="va">$r.item</span> <span class="op">|</span> <span class="bu">insert</span> <span class="bu">id</span> <span class="va">$r.index</span> }</span>
+<span id="cb72-16"><a href="#cb72-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb72-17"><a href="#cb72-17" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> n_test <span class="op">=</span> (<span class="va">$bal</span> <span class="op">|</span> <span class="bu">length</span>) <span class="op">*</span> <span class="fl">0.2</span> <span class="op">|</span> <span class="bu">into int</span></span>
+<span id="cb72-18"><a href="#cb72-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb72-19"><a href="#cb72-19" aria-hidden="true" tabindex="-1"></a><span class="va">$bal</span> <span class="op">|</span> <span class="bu">first</span> <span class="va">$n_test</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> <span class="op">/</span>tmp<span class="op">/</span>skll_demo<span class="op">/</span>test<span class="op">/</span>features.<span class="bu">csv</span></span>
+<span id="cb72-20"><a href="#cb72-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb72-21"><a href="#cb72-21" aria-hidden="true" tabindex="-1"></a><span class="va">$bal</span> <span class="op">|</span> <span class="bu">skip</span> <span class="va">$n_test</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> <span class="op">/</span>tmp<span class="op">/</span>skll_demo<span class="op">/</span>train<span class="op">/</span>features.<span class="bu">csv</span></span>
+<span id="cb72-22"><a href="#cb72-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb72-23"><a href="#cb72-23" aria-hidden="true" tabindex="-1"></a><span class="bu">rm</span> <span class="at">-rf</span> <span class="op">/</span>tmp<span class="op">/</span>skll_demo</span>
+<span id="cb72-24"><a href="#cb72-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb72-25"><a href="#cb72-25" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> train<span class="op">/</span>features.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
+<span id="cb72-26"><a href="#cb72-26" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">select</span> <span class="bu">id</span> <span class="kw">type</span> alcohol volatile_acidity chlorides</span>
+<span id="cb72-27"><a href="#cb72-27" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">first</span> <span class="dv">3</span></span></code></pre></div>
 <p>Now examine <code>classify.cfg</code> in <code>/data/ch09</code> via
 <code>bat</code>:</p>
 <div class="sourceCode" id="cb73"><pre
@@ -2090,7 +2096,7 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb75-1"><a href="#cb
 <span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb75-3"><a href="#cb75-3" aria-hidden="true" tabindex="-1"></a><span class="bu">ls</span> output<span class="op">/</span>wine<span class="op">*</span> <span class="op">|</span> <span class="bu">select</span> name <span class="bu">size</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span></span>
 <span id="cb75-4"><a href="#cb75-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb75-5"><a href="#cb75-5" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> output<span class="op">/</span>wine_summary.<span class="bu">tsv</span></span>
+<span id="cb75-5"><a href="#cb75-5" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> output<span class="op">/</span>wine_summary.<span class="bu">tsv</span> <span class="op">|</span> <span class="bu">from tsv</span> <span class="at">--infer</span></span>
 <span id="cb75-6"><a href="#cb75-6" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">select</span> learner_name feature_scaling accuracy</span>
 <span id="cb75-7"><a href="#cb75-7" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">sort</span><span class="at">-by</span> accuracy <span class="at">-r</span></span></code></pre></div>
 <p>Because SKLL writes over thirty diagnostic columns into
@@ -2209,10 +2215,10 @@ accompany precision, recall, and
 on standard output:</li>
 </ol>
 <div class="sourceCode" id="cb81"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> classify_wine.R <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> classify_wine.R <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb81-2"><a href="#cb81-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb81-3"><a href="#cb81-3" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> classify_wine.R</span>
-<span id="cb81-4"><a href="#cb81-4" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span></span>
+<span id="cb81-4"><a href="#cb81-4" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb81-5"><a href="#cb81-5" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> wine_classification_r.<span class="bu">csv</span></span></code></pre></div>
 <h3 data-number="9.5.3"
 id="logistic-and-random-forest-classification-in-python"><span
@@ -2286,10 +2292,10 @@ prevents test-set scale leakage, and iterating over
 <code>precision_red</code>, <code>recall_red</code>, and
 <code>f1_red</code> rows to <code>sys.stdout</code>:</p>
 <div class="sourceCode" id="cb84"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb84-1"><a href="#cb84-1" aria-hidden="true" tabindex="-1"></a>python classify_wine.py <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb84-1"><a href="#cb84-1" aria-hidden="true" tabindex="-1"></a>python classify_wine.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb84-2"><a href="#cb84-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb84-3"><a href="#cb84-3" aria-hidden="true" tabindex="-1"></a>python classify_wine.py</span>
-<span id="cb84-4"><a href="#cb84-4" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span></span>
+<span id="cb84-4"><a href="#cb84-4" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb84-5"><a href="#cb84-5" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> wine_classification_py.<span class="bu">csv</span></span></code></pre></div>
 <h3 data-number="9.5.4"
 id="decision-trees-on-imbalanced-banking-data"><span
@@ -2355,9 +2361,9 @@ demographic and financial predictors, while explicit
 <code>has_r1</code>/<code>has_c1</code> guards protect confusion-matrix
 indexing if a shallow split predicts a single class:</p>
 <div class="sourceCode" id="cb87"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb87-1"><a href="#cb87-1" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> dt_banco.R <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb87-1"><a href="#cb87-1" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> dt_banco.R <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb87-2"><a href="#cb87-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb87-3"><a href="#cb87-3" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> dt_banco.R <span class="op">|</span> <span class="bu">from csv</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> banco_dt_r.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb87-3"><a href="#cb87-3" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> dt_banco.R <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> banco_dt_r.<span class="bu">csv</span></span></code></pre></div>
 <p>Now examine the <code>scikit-learn</code> counterpart in
 <code>dt_banco.py</code>:</p>
 <div class="sourceCode" id="cb88"><pre
@@ -2411,9 +2417,9 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb89-1"><a h
 exposes identical evaluation columns so R and Python trees can be joined
 or diffed directly in Nushell:</p>
 <div class="sourceCode" id="cb90"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb90-1"><a href="#cb90-1" aria-hidden="true" tabindex="-1"></a>python dt_banco.py <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb90-1"><a href="#cb90-1" aria-hidden="true" tabindex="-1"></a>python dt_banco.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb90-2"><a href="#cb90-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb90-3"><a href="#cb90-3" aria-hidden="true" tabindex="-1"></a>python dt_banco.py <span class="op">|</span> <span class="bu">from csv</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> banco_dt_py.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb90-3"><a href="#cb90-3" aria-hidden="true" tabindex="-1"></a>python dt_banco.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> banco_dt_py.<span class="bu">csv</span></span></code></pre></div>
 <h3 data-number="9.5.5" id="k-nearest-neighbors-classification"><span
 class="header-section-number">9.5.5</span> k-Nearest Neighbors
 Classification</h3>
@@ -2485,9 +2491,9 @@ odd neighborhood sizes
 (avoiding binary voting ties) via <code>class::knn</code> and stacks the
 confusion metrics with <code>do.call(rbind, rows)</code>:</p>
 <div class="sourceCode" id="cb93"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb93-1"><a href="#cb93-1" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> knn_banco.R <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb93-1"><a href="#cb93-1" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> knn_banco.R <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb93-2"><a href="#cb93-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb93-3"><a href="#cb93-3" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> knn_banco.R <span class="op">|</span> <span class="bu">from csv</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> banco_knn_r.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb93-3"><a href="#cb93-3" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> knn_banco.R <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> banco_knn_r.<span class="bu">csv</span></span></code></pre></div>
 <p>Compare this with <code>knn_banco.py</code>, which refines
 standardization by fitting <code>StandardScaler()</code> strictly on
 <code>X_train</code> before transforming <code>X_test</code>:</p>
@@ -2547,9 +2553,9 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb95-1"><a h
 sensitive local distance voting is to neighborhood radius
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>:</p>
 <div class="sourceCode" id="cb96"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb96-1"><a href="#cb96-1" aria-hidden="true" tabindex="-1"></a>python knn_banco.py <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb96-1"><a href="#cb96-1" aria-hidden="true" tabindex="-1"></a>python knn_banco.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb96-2"><a href="#cb96-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb96-3"><a href="#cb96-3" aria-hidden="true" tabindex="-1"></a>python knn_banco.py <span class="op">|</span> <span class="bu">from csv</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> banco_knn_py.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb96-3"><a href="#cb96-3" aria-hidden="true" tabindex="-1"></a>python knn_banco.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> banco_knn_py.<span class="bu">csv</span></span></code></pre></div>
 <h3 data-number="9.5.6"
 id="generative-naïve-bayes-vs.-rbf-kernel-svms"><span
 class="header-section-number">9.5.6</span> Generative Naïve Bayes
@@ -2622,11 +2628,13 @@ Gaussian radial basis function space
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><msup><mi>x</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mi>γ</mi><mo stretchy="false" form="postfix">∥</mo><mi>x</mi><mo>−</mo><msup><mi>x</mi><mo>′</mo></msup><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">K(x, x&#39;) = \exp(-\gamma \|x - x&#39;\|^2)</annotation></semantics></math>
 to separate non-linear borrower segments:</p>
 <div class="sourceCode" id="cb99"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb99-1"><a href="#cb99-1" aria-hidden="true" tabindex="-1"></a>python nb_svm_banco.py <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb99-1"><a href="#cb99-1" aria-hidden="true" tabindex="-1"></a>python nb_svm_banco.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb99-2"><a href="#cb99-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb99-3"><a href="#cb99-3" aria-hidden="true" tabindex="-1"></a>python nb_svm_banco.py <span class="op">|</span> <span class="bu">from csv</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> banco_nb_svm_py.<span class="bu">csv</span></span>
-<span id="cb99-4"><a href="#cb99-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb99-5"><a href="#cb99-5" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> banco_nb_svm_py.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">sort</span><span class="at">-by</span> f1_score <span class="at">-r</span></span></code></pre></div>
+<span id="cb99-3"><a href="#cb99-3" aria-hidden="true" tabindex="-1"></a>python nb_svm_banco.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
+<span id="cb99-4"><a href="#cb99-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> banco_nb_svm_py.<span class="bu">csv</span></span>
+<span id="cb99-5"><a href="#cb99-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb99-6"><a href="#cb99-6" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> banco_nb_svm_py.<span class="bu">csv</span></span>
+<span id="cb99-7"><a href="#cb99-7" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">sort</span><span class="at">-by</span> f1_score <span class="at">-r</span></span></code></pre></div>
 <h3 data-number="9.5.7"
 id="feedforward-neural-networks-multi-layer-perceptron"><span
 class="header-section-number">9.5.7</span> Feedforward Neural Networks:
@@ -2700,9 +2708,9 @@ loss with Adam, and recording <code>int(clf.n_iter_)</code> alongside
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mn>1</mn></msub><annotation encoding="application/x-tex">F_1</annotation></semantics></math>
 lets Nushell audit convergence cost directly:</p>
 <div class="sourceCode" id="cb102"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb102-1"><a href="#cb102-1" aria-hidden="true" tabindex="-1"></a>python mlp_banco.py <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb102-1"><a href="#cb102-1" aria-hidden="true" tabindex="-1"></a>python mlp_banco.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb102-2"><a href="#cb102-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb102-3"><a href="#cb102-3" aria-hidden="true" tabindex="-1"></a>python mlp_banco.py <span class="op">|</span> <span class="bu">from csv</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> banco_mlp_py.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb102-3"><a href="#cb102-3" aria-hidden="true" tabindex="-1"></a>python mlp_banco.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> banco_mlp_py.<span class="bu">csv</span></span></code></pre></div>
 <p>The two-layer <code>(16, 8)</code> network reaches an
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mn>1</mn></msub><annotation encoding="application/x-tex">F_1</annotation></semantics></math>-score
 near
@@ -2765,9 +2773,9 @@ weight decay (<code>0.01</code>) while suppressing iteration logs
 (<code>trace = FALSE</code>) so <code>stdout()</code> remains pure
 CSV:</p>
 <div class="sourceCode" id="cb105"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb105-1"><a href="#cb105-1" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> mlp_banco.R <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb105-1"><a href="#cb105-1" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> mlp_banco.R <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb105-2"><a href="#cb105-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb105-3"><a href="#cb105-3" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> mlp_banco.R <span class="op">|</span> <span class="bu">from csv</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> banco_mlp_r.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb105-3"><a href="#cb105-3" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> mlp_banco.R <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> banco_mlp_r.<span class="bu">csv</span></span></code></pre></div>
 <h2 data-number="9.6" id="modern-pipeline-native-modeling"><span
 class="header-section-number">9.6</span> Modern Pipeline-Native
 Modeling</h2>
@@ -2921,12 +2929,12 @@ CSV stream.</li>
 <p>Before calling any Nushell wrapper, pipe 200 wine records directly
 through <code>to csv | python umap_reduce.py ... | from csv</code>:</p>
 <div class="sourceCode" id="cb109"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb109-1"><a href="#cb109-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> fcols <span class="op">=</span> <span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb109-1"><a href="#cb109-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> fcols <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb109-2"><a href="#cb109-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">columns</span></span>
 <span id="cb109-3"><a href="#cb109-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="kw">where</span> <span class="va">$it</span> <span class="bu">not</span><span class="at">-in</span> [<span class="st">&quot;type&quot;</span> <span class="st">&quot;quality&quot;</span>]</span>
 <span id="cb109-4"><a href="#cb109-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">str join</span> <span class="st">&quot;,&quot;</span></span>
 <span id="cb109-5"><a href="#cb109-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb109-6"><a href="#cb109-6" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+<span id="cb109-6"><a href="#cb109-6" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb109-7"><a href="#cb109-7" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">first</span> <span class="dv">200</span></span>
 <span id="cb109-8"><a href="#cb109-8" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">to csv</span></span>
 <span id="cb109-9"><a href="#cb109-9" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> (</span>
@@ -2934,7 +2942,7 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb109-1"><a href="#c
 <span id="cb109-11"><a href="#cb109-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">--neighbors</span> <span class="dv">15</span> <span class="at">--min-dist</span> <span class="fl">0.1</span></span>
 <span id="cb109-12"><a href="#cb109-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">--label-col</span> <span class="kw">type</span> <span class="at">--cols</span> <span class="va">$fcols</span></span>
 <span id="cb109-13"><a href="#cb109-13" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb109-14"><a href="#cb109-14" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span></span>
+<span id="cb109-14"><a href="#cb109-14" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb109-15"><a href="#cb109-15" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">select</span> <span class="kw">type</span> quality umap_1 umap_2</span>
 <span id="cb109-16"><a href="#cb109-16" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span></span></code></pre></div>
 <h4 data-number="9.6.1.2"
@@ -2986,7 +2994,7 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb111-1"><a href="#c
 <span id="cb111-33"><a href="#cb111-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;--label-col&quot;</span> <span class="va">$label_col</span></span>
 <span id="cb111-34"><a href="#cb111-34" aria-hidden="true" tabindex="-1"></a>    ...<span class="va">$cols_flag</span></span>
 <span id="cb111-35"><a href="#cb111-35" aria-hidden="true" tabindex="-1"></a>  ]</span>
-<span id="cb111-36"><a href="#cb111-36" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> res <span class="op">=</span> python <span class="va">$py_script</span> ...<span class="va">$umap_args</span> <span class="op">|</span> <span class="bu">from csv</span></span>
+<span id="cb111-36"><a href="#cb111-36" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> res <span class="op">=</span> python <span class="va">$py_script</span> ...<span class="va">$umap_args</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb111-37"><a href="#cb111-37" aria-hidden="true" tabindex="-1"></a>  <span class="bu">rm</span> <span class="at">-f</span> <span class="va">$tmp_in</span></span>
 <span id="cb111-38"><a href="#cb111-38" aria-hidden="true" tabindex="-1"></a>  <span class="va">$res</span></span>
 <span id="cb111-39"><a href="#cb111-39" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
@@ -2998,11 +3006,11 @@ Visual Manifold Comparison</h4>
 <code>umap-reduce</code> yields identical <code>umap_1</code> and
 <code>umap_2</code> coordinates in a single declarative expression:</p>
 <div class="sourceCode" id="cb112"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb112-1"><a href="#cb112-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> features <span class="op">=</span> <span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb112-1"><a href="#cb112-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> features <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb112-2"><a href="#cb112-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">columns</span></span>
 <span id="cb112-3"><a href="#cb112-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="kw">where</span> <span class="va">$it</span> <span class="bu">not</span><span class="at">-in</span> [<span class="st">&quot;type&quot;</span> <span class="st">&quot;quality&quot;</span>]</span>
 <span id="cb112-4"><a href="#cb112-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb112-5"><a href="#cb112-5" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> umap_tbl <span class="op">=</span> <span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+<span id="cb112-5"><a href="#cb112-5" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> umap_tbl <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb112-6"><a href="#cb112-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">first</span> <span class="dv">200</span></span>
 <span id="cb112-7"><a href="#cb112-7" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> umap<span class="at">-reduce</span> <span class="at">--label-col</span> <span class="kw">type</span> <span class="at">--cols</span> <span class="va">$features</span></span>
 <span id="cb112-8"><a href="#cb112-8" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">select</span> <span class="kw">type</span> quality umap_1 umap_2</span>
@@ -3126,7 +3134,7 @@ predictors and <code>quality</code>, the test CSV passed to
 <code>task=predict</code> must contain strictly the eleven predictor
 columns in matching order:</p>
 <div class="sourceCode" id="cb116"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb116-1"><a href="#cb116-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> white <span class="op">=</span> <span class="bu">open</span> wine<span class="at">-white</span>.<span class="bu">csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb116-1"><a href="#cb116-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> white <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-white</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb116-2"><a href="#cb116-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb116-3"><a href="#cb116-3" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> train_w <span class="op">=</span> <span class="va">$white</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">3500</span></span>
 <span id="cb116-4"><a href="#cb116-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -3343,7 +3351,7 @@ reproduces the <code>0.5429</code> MAE (improving upon Vowpal Wabbit’s
 linear <code>0.5693</code> MAE) and emits the full importance
 ranking:</p>
 <div class="sourceCode" id="cb123"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb123-1"><a href="#cb123-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> white <span class="op">=</span> <span class="bu">open</span> wine<span class="at">-white</span>.<span class="bu">csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb123-1"><a href="#cb123-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> white <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-white</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb123-2"><a href="#cb123-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb123-3"><a href="#cb123-3" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> train_w <span class="op">=</span> <span class="va">$white</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">3500</span></span>
 <span id="cb123-4"><a href="#cb123-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -3595,10 +3603,11 @@ Multivariate Residual Diagnostics</h4>
 <code>wine-white.csv</code> (and verifying our single-predictor
 <code>alcohol</code> check) now takes one pipeline:</p>
 <div class="sourceCode" id="cb130"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb130-1"><a href="#cb130-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> wine<span class="at">-white</span>.<span class="bu">csv</span> <span class="op">|</span> duckdb<span class="at">-ols</span> <span class="at">--target</span> quality</span>
-<span id="cb130-2"><a href="#cb130-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb130-3"><a href="#cb130-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> wine<span class="at">-white</span>.<span class="bu">csv</span></span>
-<span id="cb130-4"><a href="#cb130-4" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> duckdb<span class="at">-ols</span> <span class="at">--target</span> quality <span class="at">--predictor</span> alcohol</span></code></pre></div>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb130-1"><a href="#cb130-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-white</span>.<span class="bu">csv</span></span>
+<span id="cb130-2"><a href="#cb130-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> duckdb<span class="at">-ols</span> <span class="at">--target</span> quality</span>
+<span id="cb130-3"><a href="#cb130-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb130-4"><a href="#cb130-4" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-white</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
+<span id="cb130-5"><a href="#cb130-5" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> duckdb<span class="at">-ols</span> <span class="at">--target</span> quality <span class="at">--predictor</span> alcohol</span></code></pre></div>
 <p>Marginally, <code>alcohol</code> exhibits the strongest linear
 association with perceived quality
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>β</mi><mo accent="true">̂</mo></mover><mn>1</mn></msub><mo>=</mo><mn>0.3135</mn></mrow><annotation encoding="application/x-tex">\hat{\beta}_1 = 0.3135</annotation></semantics></math>,
@@ -3965,7 +3974,7 @@ lets Nushell ingest typed floats and millisecond timings via
 <code>wine-both.csv</code> over standard input before introducing its
 wrapper:</p>
 <div class="sourceCode" id="cb136"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb136-1"><a href="#cb136-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb136-1"><a href="#cb136-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb136-2"><a href="#cb136-2" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">to csv</span></span>
 <span id="cb136-3"><a href="#cb136-3" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> python ml_benchmark.py <span class="at">--target</span> <span class="kw">type</span></span>
 <span id="cb136-4"><a href="#cb136-4" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from json</span></span></code></pre></div>
@@ -4026,15 +4035,16 @@ the retail banking campaign dataset <code>banco.csv</code> (after
 dropping non-predictive identifiers <code>ID</code> and
 <code>ZIP_cod</code>) now reduces to concise one-line pipelines:</p>
 <div class="sourceCode" id="cb139"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb139-1"><a href="#cb139-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> ml<span class="at">-benchmark</span> <span class="at">--target</span> <span class="kw">type</span></span>
-<span id="cb139-2"><a href="#cb139-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb139-3"><a href="#cb139-3" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> banco_bench <span class="op">=</span> <span class="bu">open</span> banco.<span class="bu">csv</span></span>
-<span id="cb139-4"><a href="#cb139-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">reject</span> ID ZIP_cod</span>
-<span id="cb139-5"><a href="#cb139-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> ml<span class="at">-benchmark</span> <span class="at">--target</span> prestamo</span>
-<span id="cb139-6"><a href="#cb139-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb139-7"><a href="#cb139-7" aria-hidden="true" tabindex="-1"></a><span class="va">$banco_bench</span></span>
-<span id="cb139-8"><a href="#cb139-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb139-9"><a href="#cb139-9" aria-hidden="true" tabindex="-1"></a><span class="va">$banco_bench</span> <span class="op">|</span> <span class="bu">to json</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> <span class="op">/</span>tmp<span class="op">/</span>banco_bench.<span class="bu">json</span></span></code></pre></div>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb139-1"><a href="#cb139-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+<span id="cb139-2"><a href="#cb139-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> ml<span class="at">-benchmark</span> <span class="at">--target</span> <span class="kw">type</span></span>
+<span id="cb139-3"><a href="#cb139-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb139-4"><a href="#cb139-4" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> banco_bench <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> banco.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
+<span id="cb139-5"><a href="#cb139-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> <span class="bu">reject</span> ID ZIP_cod</span>
+<span id="cb139-6"><a href="#cb139-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> ml<span class="at">-benchmark</span> <span class="at">--target</span> prestamo</span>
+<span id="cb139-7"><a href="#cb139-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb139-8"><a href="#cb139-8" aria-hidden="true" tabindex="-1"></a><span class="va">$banco_bench</span></span>
+<span id="cb139-9"><a href="#cb139-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb139-10"><a href="#cb139-10" aria-hidden="true" tabindex="-1"></a><span class="va">$banco_bench</span> <span class="op">|</span> <span class="bu">to json</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> <span class="op">/</span>tmp<span class="op">/</span>banco_bench.<span class="bu">json</span></span></code></pre></div>
 <p>On <code>banco.csv</code>, where loan acceptance depends on sharp
 income, education, and family-size thresholds, linear classifiers
 plateau near
@@ -4247,12 +4257,12 @@ attributes to classify wine variety (<code>red</code> versus
 <code>white</code>), evaluating class balance and agreement directly in
 Nushell:</p>
 <div class="sourceCode" id="cb143"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb143-1"><a href="#cb143-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb143-1"><a href="#cb143-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb143-2"><a href="#cb143-2" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">first</span> <span class="dv">300</span></span>
-<span id="cb143-3"><a href="#cb143-3" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">append</span> (<span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">last</span> <span class="dv">300</span>)</span>
+<span id="cb143-3"><a href="#cb143-3" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">append</span> (<span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">last</span> <span class="dv">300</span>)</span>
 <span id="cb143-4"><a href="#cb143-4" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">to csv</span></span>
 <span id="cb143-5"><a href="#cb143-5" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> smartcore<span class="at">-cli</span> fit<span class="at">-predict</span> <span class="at">--target</span> <span class="kw">type</span> <span class="at">--trees</span> <span class="dv">100</span></span>
-<span id="cb143-6"><a href="#cb143-6" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span></span>
+<span id="cb143-6"><a href="#cb143-6" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb143-7"><a href="#cb143-7" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">polars into-df</span></span>
 <span id="cb143-8"><a href="#cb143-8" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">polars group-by</span> actual predicted</span>
 <span id="cb143-9"><a href="#cb143-9" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">polars agg</span> [</span>
@@ -4269,21 +4279,21 @@ Dimensionality Reduction</h4>
 <p>To explore geometric clusters without class labels, we execute
 <em>K-Means</em> clustering into three groups:</p>
 <div class="sourceCode" id="cb144"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb144-1"><a href="#cb144-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb144-1"><a href="#cb144-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb144-2"><a href="#cb144-2" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">first</span> <span class="dv">200</span></span>
 <span id="cb144-3"><a href="#cb144-3" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">to csv</span></span>
 <span id="cb144-4"><a href="#cb144-4" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> linfa<span class="at">-cli</span> kmeans <span class="at">--k</span> <span class="dv">3</span> <span class="at">--exclude</span> <span class="kw">type</span></span>
-<span id="cb144-5"><a href="#cb144-5" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span></span>
+<span id="cb144-5"><a href="#cb144-5" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb144-6"><a href="#cb144-6" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">select</span> cluster fixed_acidity alcohol quality</span>
 <span id="cb144-7"><a href="#cb144-7" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span></span></code></pre></div>
 <p>Similarly, we project the multivariate feature space onto two
 principal components via <em>PCA</em>:</p>
 <div class="sourceCode" id="cb145"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb145-1"><a href="#cb145-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb145-1"><a href="#cb145-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb145-2"><a href="#cb145-2" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">first</span> <span class="dv">200</span></span>
 <span id="cb145-3"><a href="#cb145-3" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">to csv</span></span>
 <span id="cb145-4"><a href="#cb145-4" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> linfa<span class="at">-cli</span> pca <span class="at">--components</span> <span class="dv">2</span> <span class="at">--exclude</span> <span class="kw">type</span></span>
-<span id="cb145-5"><a href="#cb145-5" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span></span>
+<span id="cb145-5"><a href="#cb145-5" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb145-6"><a href="#cb145-6" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">select</span> pc_1 pc_2 <span class="kw">type</span> quality</span>
 <span id="cb145-7"><a href="#cb145-7" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span></span></code></pre></div>
 <p>Both tools consume tabular CSV streams and emit structured tables
@@ -4296,11 +4306,11 @@ Networks</h4>
 evaluates the forward pass of a multi-layer perceptron with hidden
 activations without starting a Python interpreter:</p>
 <div class="sourceCode" id="cb146"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb146-1"><a href="#cb146-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb146-1"><a href="#cb146-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb146-2"><a href="#cb146-2" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">first</span> <span class="dv">100</span></span>
 <span id="cb146-3"><a href="#cb146-3" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">to csv</span></span>
 <span id="cb146-4"><a href="#cb146-4" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> candle<span class="at">-cli</span> forward<span class="at">-mlp</span> <span class="at">--hidden</span> <span class="dv">16</span> <span class="at">--classes</span> <span class="dv">2</span> <span class="at">--exclude</span> <span class="kw">type</span></span>
-<span id="cb146-5"><a href="#cb146-5" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span></span>
+<span id="cb146-5"><a href="#cb146-5" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb146-6"><a href="#cb146-6" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">select</span> logit_0 logit_1 quality <span class="kw">type</span></span>
 <span id="cb146-7"><a href="#cb146-7" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span></span></code></pre></div>
 <p>The resulting <code>logit_0</code> and <code>logit_1</code> columns
@@ -4312,11 +4322,11 @@ Regression on CPU</h4>
 <p>Using <code>burn</code>, we iteratively train a multi-layer
 perceptron to predict sensory quality scores via gradient descent:</p>
 <div class="sourceCode" id="cb147"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb147-1"><a href="#cb147-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb147-1"><a href="#cb147-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb147-2"><a href="#cb147-2" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">first</span> <span class="dv">200</span></span>
 <span id="cb147-3"><a href="#cb147-3" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">to csv</span></span>
 <span id="cb147-4"><a href="#cb147-4" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> burn<span class="at">-cli</span> train<span class="at">-mlp</span> <span class="at">--target</span> quality</span>
-<span id="cb147-5"><a href="#cb147-5" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span></span>
+<span id="cb147-5"><a href="#cb147-5" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb147-6"><a href="#cb147-6" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">select</span> actual predicted quality alcohol</span>
 <span id="cb147-7"><a href="#cb147-7" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span></span></code></pre></div>
 <p>The resulting output pairs the taster’s ground-truth score with the
@@ -4328,21 +4338,21 @@ Algebra</h4>
 transformations on tabular attributes, scaling columns and verifying
 tensor dimensions:</p>
 <div class="sourceCode" id="cb148"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb148-1"><a href="#cb148-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb148-1"><a href="#cb148-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb148-2"><a href="#cb148-2" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">select</span> fixed_acidity volatile_acidity citric_acid alcohol</span>
 <span id="cb148-3"><a href="#cb148-3" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span></span>
 <span id="cb148-4"><a href="#cb148-4" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">to csv</span></span>
 <span id="cb148-5"><a href="#cb148-5" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> nutorch matmul <span class="at">--eye</span> <span class="dv">4</span></span>
-<span id="cb148-6"><a href="#cb148-6" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span></span></code></pre></div>
+<span id="cb148-6"><a href="#cb148-6" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span></code></pre></div>
 <p>To quantify matrix magnitude and dispersion across rows, we compute
 tensor summary statistics:</p>
 <div class="sourceCode" id="cb149"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb149-1"><a href="#cb149-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> wine<span class="at">-both</span>.<span class="bu">csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb149-1"><a href="#cb149-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> wine<span class="at">-both</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb149-2"><a href="#cb149-2" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">select</span> fixed_acidity volatile_acidity citric_acid alcohol</span>
 <span id="cb149-3"><a href="#cb149-3" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">first</span> <span class="dv">100</span></span>
 <span id="cb149-4"><a href="#cb149-4" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">to csv</span></span>
 <span id="cb149-5"><a href="#cb149-5" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> nutorch <span class="bu">stats</span></span>
-<span id="cb149-6"><a href="#cb149-6" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span></span></code></pre></div>
+<span id="cb149-6"><a href="#cb149-6" aria-hidden="true" tabindex="-1"></a><span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span></code></pre></div>
 <p>While Python (<code>scikit-learn</code>, <code>umap-learn</code>) and
 C++ (<code>lightgbm</code>, <code>duckdb</code>) remain the primary
 production tools for tabular workflows today, mastering pure-Rust CLI
@@ -4415,7 +4425,7 @@ book.</p>
 
   <footer class="reader-footer">
     <span>Data Science at the Linux Terminal with Nushell</span>
-    <span>&bull; November 24, 2026</span>
+    <span>&bull; December 25, 2026</span>
     <span>&bull; <a href="../">Course Portal</a></span>
   </footer>
 

@@ -48,7 +48,7 @@ pre.numberSource code > span > a:first-child::before
     color: #aaaaaa;
   }
 pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-div.sourceCode
+div.sourceCode, :not(pre) > code.sourceCode
   {  background-color: #ececec; }
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -376,9 +376,9 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb15-1"><a href="#cb
 (<code>^toyota$</code>), mostramos la tabla resultante y la guardamos en
 <code>cars_toyota.csv</code>:</p>
 <div class="sourceCode" id="cb16"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> cars.<span class="bu">csv</span> <span class="op">|</span> <span class="kw">where</span> <span class="bu">make</span> <span class="op">=~</span> <span class="st">&#39;^toyota$&#39;</span> <span class="op">|</span> <span class="bu">select</span> <span class="bu">make</span> <span class="st">&quot;body.style&quot;</span> <span class="st">&quot;engine.size&quot;</span> horsepower price <span class="op">|</span> <span class="bu">first</span> <span class="dv">8</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> cars.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="kw">where</span> <span class="bu">make</span> <span class="op">=~</span> <span class="st">&#39;^toyota$&#39;</span> <span class="op">|</span> <span class="bu">select</span> <span class="bu">make</span> <span class="st">&quot;body.style&quot;</span> <span class="st">&quot;engine.size&quot;</span> horsepower price <span class="op">|</span> <span class="bu">first</span> <span class="dv">8</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> cars.<span class="bu">csv</span> <span class="op">|</span> <span class="kw">where</span> <span class="bu">make</span> <span class="op">=~</span> <span class="st">&#39;^toyota$&#39;</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> cars_toyota.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> cars.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="kw">where</span> <span class="bu">make</span> <span class="op">=~</span> <span class="st">&#39;^toyota$&#39;</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> cars_toyota.<span class="bu">csv</span></span></code></pre></div>
 <h2 data-number="5.5"
 id="consultando-bases-de-datos-relacionales-sqlite"><span
 class="header-section-number">5.5</span> Consultando Bases de Datos
@@ -866,7 +866,7 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb31-1"><a href="#cb
 
   <footer class="reader-footer">
     <span>Ciencia de Datos en la Terminal Linux con Nushell</span>
-    <span>&bull; 24 Noviembre 2026</span>
+    <span>&bull; 25 Diciembre 2026</span>
     <span>&bull; <a href="../">Portal del Curso</a></span>
   </footer>
 

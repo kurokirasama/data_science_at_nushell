@@ -48,7 +48,7 @@ pre.numberSource code > span > a:first-child::before
     color: #aaaaaa;
   }
 pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-div.sourceCode
+div.sourceCode, :not(pre) > code.sourceCode
   {  background-color: #ececec; }
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -230,11 +230,11 @@ Nushell interpreta automáticamente la primera línea como encabezado y
 tipifica cada columna. Podemos consultar el número total de registros
 con <code>length</code> y listar los nombres de las columnas junto con
 su índice usando <code>columns</code> y <code>enumerate</code>:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> venture.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">length</span></span>
+<div class="sourceCode" id="cb4"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> venture.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">length</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> venture.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">columns</span> <span class="op">|</span> <span class="bu">enumerate</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">15</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> venture.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">columns</span> <span class="op">|</span> <span class="bu">enumerate</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">15</span></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> venture.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">columns</span> <span class="op">|</span> <span class="bu">enumerate</span> <span class="op">|</span> <span class="bu">wrap</span> col_info <span class="op">|</span> <span class="bu">flatten</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> venture_columns.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> venture.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">columns</span> <span class="op">|</span> <span class="bu">enumerate</span> <span class="op">|</span> <span class="bu">wrap</span> col_info <span class="op">|</span> <span class="bu">flatten</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> venture_columns.<span class="bu">csv</span></span></code></pre></div>
 <h3 data-number="7.1.2"
 id="inspeccionando-tipos-de-datos-e-inferencia-de-esquemas"><span
 class="header-section-number">7.1.2</span> Inspeccionando Tipos de Datos
@@ -242,15 +242,15 @@ e Inferencia de Esquemas</h3>
 <p>Veamos el archivo <code>datatypes.csv</code>, diseñado
 específicamente para ilustrar distintos tipos de datos (enteros,
 flotantes, booleanos, fechas y cadenas):</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> datatypes.<span class="bu">csv</span></span>
+<div class="sourceCode" id="cb5"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> datatypes.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> datatypes.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> datatypes_copy.<span class="bu">json</span></span></code></pre></div>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> datatypes.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> datatypes_copy.<span class="bu">json</span></span></code></pre></div>
 <p>Para conocer el tipo exacto que Nushell o Polars asignó a cada
 columna, podemos emplear <code>describe</code> o convertir la tabla a un
 DataFrame de Polars y consultar <code>polars schema</code>:</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> datatypes.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">polars into-df</span> <span class="op">|</span> <span class="bu">polars schema</span> <span class="op">|</span> <span class="bu">transpose</span> <span class="bu">column</span> dtype</span>
+<div class="sourceCode" id="cb6"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> datatypes.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">polars into-df</span> <span class="op">|</span> <span class="bu">polars schema</span> <span class="op">|</span> <span class="bu">transpose</span> <span class="bu">column</span> dtype</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> datatypes.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">polars into-df</span> <span class="op">|</span> <span class="bu">polars schema</span> <span class="op">|</span> <span class="bu">transpose</span> <span class="bu">column</span> dtype <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> datatypes_schema.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> datatypes.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">polars into-df</span> <span class="op">|</span> <span class="bu">polars schema</span> <span class="op">|</span> <span class="bu">transpose</span> <span class="bu">column</span> dtype <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> datatypes_schema.<span class="bu">csv</span></span></code></pre></div>
 <h3 data-number="7.1.3"
 id="identificando-valores-únicos-y-eliminando-columnas-constantes"><span
 class="header-section-number">7.1.3</span> Identificando Valores Únicos
@@ -262,7 +262,7 @@ estadística ni poder predictivo.</p>
 <p>En Nushell podemos detectar el número de valores únicos de cada
 columna trasponiendo el primer registro o iterando sobre los nombres de
 las columnas con <code>get</code> y <code>uniq</code>:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> df <span class="op">=</span> <span class="bu">open</span> venture.<span class="bu">csv</span></span>
+<div class="sourceCode" id="cb7"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> df <span class="op">=</span> <span class="bu">open</span> <span class="at">--raw</span> venture.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> non_const_cols <span class="op">=</span> <span class="va">$df</span> <span class="op">|</span> <span class="bu">columns</span> <span class="op">|</span> <span class="kw">where</span> {<span class="op">|</span>c<span class="op">|</span> (<span class="va">$df</span> <span class="op">|</span> <span class="bu">get</span> <span class="va">$c</span> <span class="op">|</span> <span class="bu">uniq</span> <span class="op">|</span> <span class="bu">length</span>) <span class="op">&gt;</span> <span class="dv">1</span> }</span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -282,9 +282,9 @@ Descriptivas</h2>
 <code>tips.csv</code> (propinas en un restaurante según el total de la
 cuenta, sexo, hábito de fumar, día, horario y tamaño del grupo), ubicado
 en <code>/data/ch07/tips.csv</code>:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">10</span></span>
+<div class="sourceCode" id="cb8"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">10</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">10</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> tips_sample.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">10</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> tips_sample.<span class="bu">csv</span></span></code></pre></div>
 <h3 data-number="7.2.1"
 id="estadísticas-con-math-y-polars-summary-en-nushell"><span
 class="header-section-number">7.2.1</span> Estadísticas con
@@ -295,27 +295,27 @@ class="header-section-number">7.2.1</span> Estadísticas con
 <code>math min</code>, <code>math max</code>, <code>math mode</code>),
 que operan sobre listas numéricas o sobre todas las columnas numéricas
 de una tabla:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">select</span> bill tip <span class="bu">size</span> <span class="op">|</span> <span class="bu">math avg</span></span>
+<div class="sourceCode" id="cb9"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">select</span> bill tip <span class="bu">size</span> <span class="op">|</span> <span class="bu">math avg</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">select</span> bill tip <span class="bu">size</span> <span class="op">|</span> <span class="bu">math stddev</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">select</span> bill tip <span class="bu">size</span> <span class="op">|</span> <span class="bu">math stddev</span></span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">select</span> bill tip <span class="bu">size</span> <span class="op">|</span> <span class="bu">math median</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> tips_median.<span class="bu">json</span></span></code></pre></div>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">select</span> bill tip <span class="bu">size</span> <span class="op">|</span> <span class="bu">math median</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> tips_median.<span class="bu">json</span></span></code></pre></div>
 <p>Si deseamos obtener simultáneamente el conteo, media, desviación
 estándar, mínimo, cuartiles (25%, 50%, 75%) y máximo de todas las
 variables del dataset, <code>polars summary</code> genera una tabla
 resumen completa en un solo paso:</p>
 <div class="sourceCode" id="cb10"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">polars into-df</span> <span class="op">|</span> <span class="bu">polars summary</span> <span class="op">|</span> <span class="bu">polars collect</span> <span class="op">|</span> <span class="bu">polars into-nu</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">polars into-df</span> <span class="op">|</span> <span class="bu">polars summary</span> <span class="op">|</span> <span class="bu">polars collect</span> <span class="op">|</span> <span class="bu">polars into-nu</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">polars into-df</span> <span class="op">|</span> <span class="bu">polars summary</span> <span class="op">|</span> <span class="bu">polars collect</span> <span class="op">|</span> <span class="bu">polars into-nu</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> tips_summary.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">polars into-df</span> <span class="op">|</span> <span class="bu">polars summary</span> <span class="op">|</span> <span class="bu">polars collect</span> <span class="op">|</span> <span class="bu">polars into-nu</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> tips_summary.<span class="bu">csv</span></span></code></pre></div>
 <p>Para variables categóricas (como <code>day</code> o
 <code>time</code>), el comando nativo <code>histogram</code> calcula el
 conteo absoluto, cuantiles y porcentaje relativo, incluyendo además un
 gráfico de barras ASCII en la propia tabla:</p>
 <div class="sourceCode" id="cb11"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">histogram</span> day</span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">histogram</span> day</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">histogram</span> day <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> tips_day_freq.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">histogram</span> day <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> tips_day_freq.<span class="bu">csv</span></span></code></pre></div>
 <h3 data-number="7.2.2"
 id="transformaciones-y-resúmenes-estadísticos-con-scripts-en-r-y-python"><span
 class="header-section-number">7.2.2</span> Transformaciones y Resúmenes
@@ -338,18 +338,18 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb12-1"><a href="#cb
 hacia <code>from csv</code>, Nushell recibe una tabla tipada que podemos
 filtrar, ordenar y guardar en disco:</p>
 <div class="sourceCode" id="cb13"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> mutate_tips.R <span class="op">|</span> <span class="bu">from csv</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">10</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> mutate_tips.R <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">10</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> mutate_tips.R <span class="op">|</span> <span class="bu">from csv</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> tips_with_percent.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> mutate_tips.R <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> tips_with_percent.<span class="bu">csv</span></span></code></pre></div>
 <p>Del mismo modo, el script <code>summary_tips.R</code> agrupa las
 propinas por día y horario (<code>group_by(day, time)</code>) y calcula
 el conteo, la cuenta media y la propina media:</p>
 <div class="sourceCode" id="cb14"><pre
 class="sourceCode nu"><code class="sourceCode nu"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>bat summary_tips.R</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> summary_tips.R <span class="op">|</span> <span class="bu">from csv</span> <span class="op">|</span> <span class="bu">sort</span><span class="at">-by</span> mean_tip <span class="at">-r</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> summary_tips.R <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">sort</span><span class="at">-by</span> mean_tip <span class="at">-r</span></span>
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> summary_tips.R <span class="op">|</span> <span class="bu">from csv</span> <span class="op">|</span> <span class="bu">sort</span><span class="at">-by</span> mean_tip <span class="at">-r</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> tips_grouped_summary.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="bu">Rscript</span> summary_tips.R <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">sort</span><span class="at">-by</span> mean_tip <span class="at">-r</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> tips_grouped_summary.<span class="bu">csv</span></span></code></pre></div>
 <p>Y con Python (<code>corr_tips.py</code>), podemos calcular la matriz
 de correlación de Pearson entre <code>bill</code>, <code>tip</code> y
 <code>size</code> usando <code>pandas</code> y devolverla como tabla a
@@ -357,9 +357,9 @@ Nushell:</p>
 <div class="sourceCode" id="cb15"><pre
 class="sourceCode nu"><code class="sourceCode nu"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>bat corr_tips.py</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="bu">python3</span> corr_tips.py <span class="op">|</span> <span class="bu">from csv</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="bu">python3</span> corr_tips.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="bu">python3</span> corr_tips.py <span class="op">|</span> <span class="bu">from csv</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> tips_correlations.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="bu">python3</span> corr_tips.py <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> tips_correlations.<span class="bu">csv</span></span></code></pre></div>
 <h2 data-number="7.3"
 id="creando-visualizaciones-estadísticas-desde-la-línea-de-comandos"><span
 class="header-section-number">7.3</span> Creando Visualizaciones
@@ -534,9 +534,9 @@ de fallecimientos mensuales por accidentes de tránsito en el Reino Unido
 seculares y patrones estacionales. Veamos y ejecutemos
 <code>plot_accident.R</code>:</p>
 <div class="sourceCode" id="cb23"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> Fatalities.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> Fatalities.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span></span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> Fatalities.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> fatalities_head.<span class="bu">csv</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> Fatalities.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> fatalities_head.<span class="bu">csv</span></span>
 <span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>bat plot_accident.R</span>
 <span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a></span>
@@ -652,7 +652,7 @@ junto con GNU <code>parallel</code>.</p>
 
   <footer class="reader-footer">
     <span>Ciencia de Datos en la Terminal Linux con Nushell</span>
-    <span>&bull; 24 Noviembre 2026</span>
+    <span>&bull; 25 Diciembre 2026</span>
     <span>&bull; <a href="../">Portal del Curso</a></span>
   </footer>
 

@@ -5,7 +5,7 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Luis Gómez Guzmán" />
-  <meta name="dcterms.date" content="2026-11-24" />
+  <meta name="dcterms.date" content="2026-12-25" />
   <title>Data Acquisition</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230f172a%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22central%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-size=%2216%22 font-weight=%22bold%22 fill=%22%2338bdf8%22>&gt;_</text></svg>">
   <script>
@@ -49,7 +49,7 @@ pre.numberSource code > span > a:first-child::before
     color: #aaaaaa;
   }
 pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-div.sourceCode
+div.sourceCode, :not(pre) > code.sourceCode
   {  background-color: #ececec; }
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -369,9 +369,9 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb15-1"><a href="#cb
 expression anchor (<code>^toyota$</code>), we project key attributes and
 persist the filtered subset to <code>cars_toyota.csv</code>:</p>
 <div class="sourceCode" id="cb16"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> cars.<span class="bu">csv</span> <span class="op">|</span> <span class="kw">where</span> <span class="bu">make</span> <span class="op">=~</span> <span class="st">&#39;^toyota$&#39;</span> <span class="op">|</span> <span class="bu">select</span> <span class="bu">make</span> <span class="st">&quot;body.style&quot;</span> <span class="st">&quot;engine.size&quot;</span> horsepower price <span class="op">|</span> <span class="bu">first</span> <span class="dv">8</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> cars.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="kw">where</span> <span class="bu">make</span> <span class="op">=~</span> <span class="st">&#39;^toyota$&#39;</span> <span class="op">|</span> <span class="bu">select</span> <span class="bu">make</span> <span class="st">&quot;body.style&quot;</span> <span class="st">&quot;engine.size&quot;</span> horsepower price <span class="op">|</span> <span class="bu">first</span> <span class="dv">8</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> cars.<span class="bu">csv</span> <span class="op">|</span> <span class="kw">where</span> <span class="bu">make</span> <span class="op">=~</span> <span class="st">&#39;^toyota$&#39;</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> cars_toyota.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> cars.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="kw">where</span> <span class="bu">make</span> <span class="op">=~</span> <span class="st">&#39;^toyota$&#39;</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> cars_toyota.<span class="bu">csv</span></span></code></pre></div>
 <h2 data-number="5.5" id="querying-relational-databases-sqlite"><span
 class="header-section-number">5.5</span> Querying Relational Databases
 (SQLite)</h2>
@@ -843,7 +843,7 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb31-1"><a href="#cb
 
   <footer class="reader-footer">
     <span>Data Science at the Linux Terminal with Nushell</span>
-    <span>&bull; November 24, 2026</span>
+    <span>&bull; December 25, 2026</span>
     <span>&bull; <a href="../">Course Portal</a></span>
   </footer>
 

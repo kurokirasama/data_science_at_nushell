@@ -5,7 +5,7 @@
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Luis Gómez Guzmán" />
-  <meta name="dcterms.date" content="2026-11-24" />
+  <meta name="dcterms.date" content="2026-12-25" />
   <title>Nushell Fundamentals and Data Structures</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230f172a%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22central%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-size=%2216%22 font-weight=%22bold%22 fill=%22%2338bdf8%22>&gt;_</text></svg>">
   <script>
@@ -49,7 +49,7 @@ pre.numberSource code > span > a:first-child::before
     color: #aaaaaa;
   }
 pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-div.sourceCode
+div.sourceCode, :not(pre) > code.sourceCode
   {  background-color: #ececec; }
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -724,7 +724,7 @@ name. If no built-in conflicts, the caret prefix is optional:</p>
 <div class="sourceCode" id="cb23"><pre
 class="sourceCode nu"><code class="sourceCode nu"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="op">^</span><span class="bu">ls</span></span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span></span>
 <span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="bu">uname</span></span></code></pre></div>
 <p>Every Nushell command that outputs structured data does so as a table
@@ -1714,7 +1714,7 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb79-1"><a href="#cb
 <code>from csv</code>, <code>from tsv</code>, or
 <code>from ssv</code>:</p>
 <div class="sourceCode" id="cb80"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;acronym,long\nAPL,A Programming Language&quot;</span> <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;acronym,long\nAPL,A Programming Language&quot;</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb80-2"><a href="#cb80-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb80-3"><a href="#cb80-3" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;name  duration\nonestop.mid  4:06&quot;</span> <span class="op">|</span> <span class="bu">from ssv</span></span>
 <span id="cb80-4"><a href="#cb80-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -1957,12 +1957,10 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb105-1"><a href="#c
 <span id="cb105-2"><a href="#cb105-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb105-3"><a href="#cb105-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Display world clock for selected time zones</span></span>
 <span id="cb105-4"><a href="#cb105-4" aria-hidden="true" tabindex="-1"></a><span class="va">$zones</span> <span class="op">|</span></span>
-<span id="cb105-5"><a href="#cb105-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb105-6"><a href="#cb105-6" aria-hidden="true" tabindex="-1"></a>  <span class="bu">wrap</span> <span class="st">&#39;Zone&#39;</span> <span class="op">|</span></span>
-<span id="cb105-7"><a href="#cb105-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb105-8"><a href="#cb105-8" aria-hidden="true" tabindex="-1"></a>  <span class="bu">upsert</span> Time {<span class="op">|</span><span class="bu">row</span><span class="op">|</span></span>
-<span id="cb105-9"><a href="#cb105-9" aria-hidden="true" tabindex="-1"></a>    (<span class="dt">date</span> <span class="bu">now</span> <span class="op">|</span> <span class="dt">date</span> <span class="bu">to</span><span class="at">-timezone</span> <span class="va">$row.Zone</span> <span class="op">|</span> <span class="bu">format date</span> <span class="st">&#39;%Y.%m.%d %H:%M&#39;</span>)</span>
-<span id="cb105-10"><a href="#cb105-10" aria-hidden="true" tabindex="-1"></a>  }</span></code></pre></div>
+<span id="cb105-5"><a href="#cb105-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">wrap</span> <span class="st">&#39;Zone&#39;</span> <span class="op">|</span></span>
+<span id="cb105-6"><a href="#cb105-6" aria-hidden="true" tabindex="-1"></a>  <span class="bu">upsert</span> Time {<span class="op">|</span><span class="bu">row</span><span class="op">|</span></span>
+<span id="cb105-7"><a href="#cb105-7" aria-hidden="true" tabindex="-1"></a>    (<span class="dt">date</span> <span class="bu">now</span> <span class="op">|</span> <span class="dt">date</span> <span class="bu">to</span><span class="at">-timezone</span> <span class="va">$row.Zone</span> <span class="op">|</span> <span class="bu">format date</span> <span class="st">&#39;%Y.%m.%d %H:%M&#39;</span>)</span>
+<span id="cb105-8"><a href="#cb105-8" aria-hidden="true" tabindex="-1"></a>  }</span></code></pre></div>
 <h2 data-number="3.10" id="working-with-records"><span
 class="header-section-number">3.10</span> Working with Records</h2>
 <p>Records correspond conceptually to individual rows within a
@@ -1977,6 +1975,17 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb106-1"><a href="#c
 <span id="cb106-4"><a href="#cb106-4" aria-hidden="true" tabindex="-1"></a>   }</span>
 <span id="cb106-5"><a href="#cb106-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb106-6"><a href="#cb106-6" aria-hidden="true" tabindex="-1"></a><span class="va">$my_record</span> <span class="op">|</span> <span class="bu">update</span> age { <span class="va">$in</span> <span class="op">+</span> <span class="dv">1</span> }</span></code></pre></div>
+<blockquote>
+<p><strong>What’s New in Nushell 0.118.0 (Destructuring, Zoned Dates
+&amp; Streaming <code>$in</code>):</strong> Bindings and closures
+support record/list destructuring
+(<code>let {$name, $age} = { name: "Ada", age: 36 }</code>), dates carry
+IANA time zones with calendar-aware <code>date diff</code>
+(<code>2025-03-09T12:00[America/New_York] | date diff 2025-03-08T12:00[America/New_York] --largest day</code>),
+and single-use <code>$in</code> streams lazily — always insert
+<code>collect</code> before writing back to the same file
+(<code>save --force</code>).</p>
+</blockquote>
 <h3 data-number="3.10.1" id="creating-records"><span
 class="header-section-number">3.10.1</span> Creating Records</h3>
 <p>A record is an ordered mapping of zero or more key-value pairs. It
@@ -2336,16 +2345,13 @@ on disk. This enables safe pipeline composition until the final pipeline
 stage explicitly commits results using <code>save</code>:</p>
 <div class="sourceCode" id="cb148"><pre
 class="sourceCode nu"><code class="sourceCode nu"><span id="cb148-1"><a href="#cb148-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> edition.<span class="bu">json</span> <span class="op">|</span></span>
-<span id="cb148-2"><a href="#cb148-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb148-3"><a href="#cb148-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">insert</span> next_edition <span class="dv">2025</span> <span class="op">|</span></span>
-<span id="cb148-4"><a href="#cb148-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb148-5"><a href="#cb148-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">append</span> {edition: <span class="dv">2021</span> next_edition: <span class="dv">2023</span>} <span class="op">|</span></span>
-<span id="cb148-6"><a href="#cb148-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb148-7"><a href="#cb148-7" aria-hidden="true" tabindex="-1"></a>  <span class="bu">save</span> <span class="at">-f</span> edition2.<span class="bu">json</span></span>
-<span id="cb148-8"><a href="#cb148-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb148-9"><a href="#cb148-9" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> edition.<span class="bu">json</span></span>
-<span id="cb148-10"><a href="#cb148-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb148-11"><a href="#cb148-11" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> edition2.<span class="bu">json</span></span></code></pre></div>
+<span id="cb148-2"><a href="#cb148-2" aria-hidden="true" tabindex="-1"></a>  <span class="bu">insert</span> next_edition <span class="dv">2025</span> <span class="op">|</span></span>
+<span id="cb148-3"><a href="#cb148-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">append</span> {edition: <span class="dv">2021</span> next_edition: <span class="dv">2023</span>} <span class="op">|</span></span>
+<span id="cb148-4"><a href="#cb148-4" aria-hidden="true" tabindex="-1"></a>  <span class="bu">save</span> <span class="at">-f</span> edition2.<span class="bu">json</span></span>
+<span id="cb148-5"><a href="#cb148-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb148-6"><a href="#cb148-6" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> edition.<span class="bu">json</span></span>
+<span id="cb148-7"><a href="#cb148-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb148-8"><a href="#cb148-8" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> edition2.<span class="bu">json</span></span></code></pre></div>
 <h3 data-number="3.11.6" id="updating-a-column"><span
 class="header-section-number">3.11.6</span> Updating a Column</h3>
 <p>Analogous to <code>insert</code>, the <code>update</code> command
@@ -2866,10 +2872,8 @@ allows streaming search results directly into Nushell pipelines for
 parsing with <code>from json</code>:</p>
 <div class="sourceCode" id="cb174"><pre
 class="sourceCode nu"><code class="sourceCode nu"><span id="cb174-1"><a href="#cb174-1" aria-hidden="true" tabindex="-1"></a>ddgr <span class="at">--json</span> <span class="at">-n</span> <span class="dv">3</span> <span class="st">&quot;nushell data science&quot;</span> <span class="op">|</span></span>
-<span id="cb174-2"><a href="#cb174-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb174-3"><a href="#cb174-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">from json</span> <span class="op">|</span></span>
-<span id="cb174-4"><a href="#cb174-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb174-5"><a href="#cb174-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">select</span> title <span class="bu">url</span></span></code></pre></div>
+<span id="cb174-2"><a href="#cb174-2" aria-hidden="true" tabindex="-1"></a>  <span class="bu">from json</span> <span class="op">|</span></span>
+<span id="cb174-3"><a href="#cb174-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">select</span> title <span class="bu">url</span></span></code></pre></div>
 <p>Web query results immediately become a structured Nushell table,
 ready for filtering with <code>where</code>, column projection with
 <code>select</code>, or direct serialization into analytical
@@ -3109,7 +3113,7 @@ href="https://jeroenjanssens.com/dsatcl/list-of-command-line-tools">https://jero
 
   <footer class="reader-footer">
     <span>Data Science at the Linux Terminal with Nushell</span>
-    <span>&bull; November 24, 2026</span>
+    <span>&bull; December 25, 2026</span>
     <span>&bull; <a href="../">Course Portal</a></span>
   </footer>
 

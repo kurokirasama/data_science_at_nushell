@@ -109,7 +109,7 @@ export def tapkee-reduce [
 
   let tk_args = [
     "-i" $tmp_in "-o" $tmp_out
-    "-m" $norm_m "-td" ($target_dim | into string)
+    "-m" $norm_m "--td" ($target_dim | into string)
     "--delimiter" ","
   ]
   ^tapkee ...$tk_args
@@ -167,7 +167,7 @@ export def kmeans-cluster [
     "--exclude" $lbl
     ...$cols_flag
   ]
-  let res = python3 $py_km ...$km_args | from csv
+  let res = python3 $py_km ...$km_args | from csv --infer
   rm -f $tmp_in
   $res
 }
@@ -183,7 +183,7 @@ export def skll-metrics [
   } else {
     $summary_tsv
   }
-  open $target_path | select learner_name accuracy
+  open --raw $target_path | from tsv --infer | select learner_name accuracy
 }
 
 # =========================================================
@@ -225,7 +225,7 @@ export def umap-reduce [
     "--label-col" $label_col
     ...$cols_flag
   ]
-  let res = python $py_script ...$umap_args | from csv
+  let res = python $py_script ...$umap_args | from csv --infer
   rm -f $tmp_in
   $res
 }
@@ -406,7 +406,7 @@ export def smartcore-predict [
   $in
   | to csv
   | smartcore-cli fit-predict --target $target --trees $trees
-  | from csv
+  | from csv --infer
 }
 
 # Pure-Rust K-Means unsupervised clustering via linfa-cli.
@@ -417,7 +417,7 @@ export def linfa-kmeans [
   $in
   | to csv
   | linfa-cli kmeans --k $k --exclude $exclude
-  | from csv
+  | from csv --infer
 }
 
 # Pure-Rust PCA dimensionality reduction via linfa-cli.
@@ -428,7 +428,7 @@ export def linfa-pca [
   $in
   | to csv
   | linfa-cli pca --components $components --exclude $exclude
-  | from csv
+  | from csv --infer
 }
 
 # Pure-Rust neural tensor forward pass via candle-cli.
@@ -440,7 +440,7 @@ export def candle-mlp [
   $in
   | to csv
   | candle-cli forward-mlp --hidden $hidden --classes $classes --exclude $exclude
-  | from csv
+  | from csv --infer
 }
 
 # Pure-Rust neural MLP model training via burn-cli.
@@ -453,7 +453,7 @@ export def burn-mlp [
   $in
   | to csv
   | burn-cli train-mlp --target $target --epochs $epochs --hidden $hidden --lr $lr
-  | from csv
+  | from csv --infer
 }
 
 # Pure-Rust in-memory tensor linear algebra via nutorch.
@@ -463,9 +463,9 @@ export def nutorch-matmul [
 ]: table -> table {
   let tbl = $in
   if ($eye | is-empty) {
-    $tbl | to csv | nutorch matmul --scale $scale | from csv
+    $tbl | to csv | nutorch matmul --scale $scale | from csv --infer
   } else {
-    $tbl | to csv | nutorch matmul --eye $eye --scale $scale | from csv
+    $tbl | to csv | nutorch matmul --eye $eye --scale $scale | from csv --infer
   }
 }
 

@@ -49,7 +49,7 @@ pre.numberSource code > span > a:first-child::before
     color: #aaaaaa;
   }
 pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-div.sourceCode
+div.sourceCode, :not(pre) > code.sourceCode
   {  background-color: #ececec; }
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -471,14 +471,10 @@ propagación el operador puede permitir hacerlo más fácilmente.</p>
 <p>El siguiente código es una versión equivalente usando
 <code>append</code>:</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="va">$dogs</span> <span class="op">|</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">append</span> Polly <span class="op">|</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">append</span> (<span class="va">$cats</span> <span class="op">|</span> <span class="bu">each</span> { <span class="op">|</span>elt<span class="op">|</span> <span class="st">$&quot;</span><span class="op">(</span><span class="va">$elt</span><span class="op">)</span><span class="st"> </span><span class="sc">\(</span><span class="st">cat\)&quot;</span> }) <span class="op">|</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="bu">append</span> [Porky Bessie] <span class="op">|</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="bu">append</span> ...Nemo</span></code></pre></div>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="bu">append</span> Polly <span class="op">|</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">append</span> (<span class="va">$cats</span> <span class="op">|</span> <span class="bu">each</span> { <span class="op">|</span>elt<span class="op">|</span> <span class="st">$&quot;</span><span class="op">(</span><span class="va">$elt</span><span class="op">)</span><span class="st"> </span><span class="sc">\(</span><span class="st">cat\)&quot;</span> }) <span class="op">|</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="bu">append</span> [Porky Bessie] <span class="op">|</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">append</span> ...Nemo</span></code></pre></div>
 <p>Considerar que cada llamada a <code>append</code> da como resultado
 la creación de una nueva lista, lo que significa que en este segundo
 ejemplo, se crean 3 listas intermedias innecesarias. Este no es el caso
@@ -927,17 +923,14 @@ documentada:</p>
 <div class="sourceCode" id="cb47"><pre
 class="sourceCode nu"><code class="sourceCode nu"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Comando de saludo personalizado que ilustra anotaciones y documentación</span></span>
 <span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>@<span class="bu">category</span> utilidades</span>
-<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>@<span class="bu">search</span><span class="at">-terms</span> saludo bienvenida mensaje</span>
-<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>@<span class="bu">example</span> <span class="st">&quot;Saludar indicando la edad&quot;</span> { greet <span class="st">&quot;Carlos&quot;</span> <span class="at">--age</span> <span class="dv">28</span> } <span class="at">--result</span> [<span class="st">&quot;Carlos&quot;</span>, <span class="dv">28</span>]</span>
-<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> greet [</span>
-<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>  name: <span class="dt">string</span>      <span class="co"># Nombre de la persona a saludar</span></span>
-<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">--age</span> (<span class="at">-a</span>): <span class="dt">int</span>   <span class="co"># Edad opcional de la persona</span></span>
-<span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a>] {</span>
-<span id="cb47-12"><a href="#cb47-12" aria-hidden="true" tabindex="-1"></a>  [<span class="va">$name</span> <span class="va">$age</span>]</span>
-<span id="cb47-13"><a href="#cb47-13" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>@<span class="bu">search</span><span class="at">-terms</span> saludo bienvenida mensaje</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>@<span class="bu">example</span> <span class="st">&quot;Saludar indicando la edad&quot;</span> { greet <span class="st">&quot;Carlos&quot;</span> <span class="at">--age</span> <span class="dv">28</span> } <span class="at">--result</span> [<span class="st">&quot;Carlos&quot;</span>, <span class="dv">28</span>]</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> greet [</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>  name: <span class="dt">string</span>      <span class="co"># Nombre de la persona a saludar</span></span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--age</span> (<span class="at">-a</span>): <span class="dt">int</span>   <span class="co"># Edad opcional de la persona</span></span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>] {</span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>  [<span class="va">$name</span> <span class="va">$age</span>]</span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 <p>Una vez registrado el comando, al invocar <code>help greet</code> se
 obtiene una ficha técnica completa generada de manera automática:</p>
 <pre class="text"><code>Comando de saludo personalizado que ilustra anotaciones y documentación
@@ -1482,20 +1475,13 @@ frecuentes de <code>alice.txt</code> en Nushell (sin filtrar y filtrando
 también en un archivo CSV:</p>
 <div class="sourceCode" id="cb86"><pre
 class="sourceCode nu"><code class="sourceCode nu"><span id="cb86-1"><a href="#cb86-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> alice.<span class="bu">txt</span> <span class="op">|</span></span>
-<span id="cb86-2"><a href="#cb86-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb86-3"><a href="#cb86-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">str lowercase</span> <span class="op">|</span></span>
-<span id="cb86-4"><a href="#cb86-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb86-5"><a href="#cb86-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">parse</span> <span class="at">--regex</span> <span class="st">&#39;(?P&lt;word&gt;[a-z]{2,})&#39;</span> <span class="op">|</span></span>
-<span id="cb86-6"><a href="#cb86-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb86-7"><a href="#cb86-7" aria-hidden="true" tabindex="-1"></a>  <span class="bu">get</span> word <span class="op">|</span></span>
-<span id="cb86-8"><a href="#cb86-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb86-9"><a href="#cb86-9" aria-hidden="true" tabindex="-1"></a>  <span class="bu">uniq</span> <span class="at">-c</span> <span class="op">|</span></span>
-<span id="cb86-10"><a href="#cb86-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb86-11"><a href="#cb86-11" aria-hidden="true" tabindex="-1"></a>  <span class="bu">rename</span> word <span class="bu">count</span> <span class="op">|</span></span>
-<span id="cb86-12"><a href="#cb86-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb86-13"><a href="#cb86-13" aria-hidden="true" tabindex="-1"></a>  <span class="bu">sort</span><span class="at">-by</span> <span class="bu">count</span> <span class="at">--reverse</span> <span class="op">|</span></span>
-<span id="cb86-14"><a href="#cb86-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb86-15"><a href="#cb86-15" aria-hidden="true" tabindex="-1"></a>  <span class="bu">first</span> <span class="dv">10</span></span></code></pre></div>
+<span id="cb86-2"><a href="#cb86-2" aria-hidden="true" tabindex="-1"></a>  <span class="bu">str lowercase</span> <span class="op">|</span></span>
+<span id="cb86-3"><a href="#cb86-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">parse</span> <span class="at">--regex</span> <span class="st">&#39;(?P&lt;word&gt;[a-z]{2,})&#39;</span> <span class="op">|</span></span>
+<span id="cb86-4"><a href="#cb86-4" aria-hidden="true" tabindex="-1"></a>  <span class="bu">get</span> word <span class="op">|</span></span>
+<span id="cb86-5"><a href="#cb86-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">uniq</span> <span class="at">-c</span> <span class="op">|</span></span>
+<span id="cb86-6"><a href="#cb86-6" aria-hidden="true" tabindex="-1"></a>  <span class="bu">rename</span> word <span class="bu">count</span> <span class="op">|</span></span>
+<span id="cb86-7"><a href="#cb86-7" aria-hidden="true" tabindex="-1"></a>  <span class="bu">sort</span><span class="at">-by</span> <span class="bu">count</span> <span class="at">--reverse</span> <span class="op">|</span></span>
+<span id="cb86-8"><a href="#cb86-8" aria-hidden="true" tabindex="-1"></a>  <span class="bu">first</span> <span class="dv">10</span></span></code></pre></div>
 <p>A continuación se filtran las palabras vacías contenidas en el
 archivo <code>stopwords</code> y guardamos el resultado tanto en
 pantalla como en el archivo <code>top10_alice.csv</code>:</p>
@@ -1751,18 +1737,18 @@ completas en Python (<code>top-words.py</code>) y en R
 <div class="sourceCode" id="cb99"><pre
 class="sourceCode nu"><code class="sourceCode nu"><span id="cb99-1"><a href="#cb99-1" aria-hidden="true" tabindex="-1"></a>bat top<span class="at">-words</span>.py</span>
 <span id="cb99-2"><a href="#cb99-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb99-3"><a href="#cb99-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> alice.<span class="bu">txt</span> <span class="op">|</span> <span class="bu">python3</span> top<span class="at">-words</span>.py <span class="dv">5</span> <span class="op">|</span> <span class="bu">from csv</span></span>
+<span id="cb99-3"><a href="#cb99-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> alice.<span class="bu">txt</span> <span class="op">|</span> <span class="bu">python3</span> top<span class="at">-words</span>.py <span class="dv">5</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb99-4"><a href="#cb99-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb99-5"><a href="#cb99-5" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> alice.<span class="bu">txt</span> <span class="op">|</span> <span class="bu">python3</span> top<span class="at">-words</span>.py <span class="dv">5</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> top_words_py.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb99-5"><a href="#cb99-5" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> alice.<span class="bu">txt</span> <span class="op">|</span> <span class="bu">python3</span> top<span class="at">-words</span>.py <span class="dv">5</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> top_words_py.<span class="bu">csv</span></span></code></pre></div>
 <p>Ahora inspeccionemos el script en R (<code>top-words.R</code>),
 ejecutémoslo sobre <code>alice.txt</code>, transformemos su salida a una
 tabla de Nushell y guardémosla en <code>top_words_r.csv</code>:</p>
 <div class="sourceCode" id="cb100"><pre
 class="sourceCode nu"><code class="sourceCode nu"><span id="cb100-1"><a href="#cb100-1" aria-hidden="true" tabindex="-1"></a>bat top<span class="at">-words</span>.R</span>
 <span id="cb100-2"><a href="#cb100-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb100-3"><a href="#cb100-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> alice.<span class="bu">txt</span> <span class="op">|</span> <span class="bu">Rscript</span> top<span class="at">-words</span>.R <span class="dv">5</span> <span class="op">|</span> <span class="bu">from csv</span></span>
+<span id="cb100-3"><a href="#cb100-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> alice.<span class="bu">txt</span> <span class="op">|</span> <span class="bu">Rscript</span> top<span class="at">-words</span>.R <span class="dv">5</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb100-4"><a href="#cb100-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb100-5"><a href="#cb100-5" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> alice.<span class="bu">txt</span> <span class="op">|</span> <span class="bu">Rscript</span> top<span class="at">-words</span>.R <span class="dv">5</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> top_words_r.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb100-5"><a href="#cb100-5" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> alice.<span class="bu">txt</span> <span class="op">|</span> <span class="bu">Rscript</span> top<span class="at">-words</span>.R <span class="dv">5</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> top_words_r.<span class="bu">csv</span></span></code></pre></div>
 <h3 data-number="4.3.2"
 id="procesando-datos-en-transmisión-streaming-desde-stdin"><span
 class="header-section-number">4.3.2</span> Procesando Datos en
@@ -1805,7 +1791,7 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb102-1"><a href="#c
 
   <footer class="reader-footer">
     <span>Ciencia de Datos en la Terminal Linux con Nushell</span>
-    <span>&bull; 24 Noviembre 2026</span>
+    <span>&bull; 25 Diciembre 2026</span>
     <span>&bull; <a href="../">Portal del Curso</a></span>
   </footer>
 

@@ -1,7 +1,7 @@
 ---
 title: Ciencia de Datos en la Terminal Linux con Nushell
 author: Luis Gómez Guzmán
-date: "24 Noviembre 2026"
+date: "25 Diciembre 2026"
 number_sections: true
 output: pdf_document
 graphics: true
@@ -632,7 +632,7 @@ Notar que se pueden acceder a todas las herramientas estandar de la terminal uti
 ```nu
 ^ls
 
-open tips.csv | first 5
+open --raw tips.csv | from csv --infer | first 5
 
 uname
 ```
@@ -1401,7 +1401,7 @@ Con el comando `parse` se puede analizar una string en columnas. Por ejemplo:
 Si se sabe que un string contiene datos separados por comas, separados por tabulaciones o separados por varios espacios, puede usar `from csv`, `from tsv` o `from ssv`, respectivamente:
 
 ```nu
-"acronym,long\nAPL,A Programming Language" | from csv
+"acronym,long\nAPL,A Programming Language" | from csv --infer
 
 "name  duration\nonestop.mid  4:06" | from ssv
 
@@ -1722,9 +1722,7 @@ let zones = [UTC CET Europe/Moscow Asia/Yekaterinburg]
 
 # Mostrar el reloj mundial para las zonas horarias seleccionadas
 $zones |
-
   wrap 'Zone' |
-
   upsert Time {|row|
     (date now | date to-timezone $row.Zone | format date '%Y.%m.%d %H:%M')
   }
@@ -1743,6 +1741,8 @@ let my_record = {
 
 $my_record | update age { $in + 1 }
 ```
+
+> **Novedades en Nushell 0.118.0 (Desestructuración, Fechas con Zona Horaria y `$in` en Streaming):** Las asignaciones y *closures* admiten desestructuración de registros y listas (`let {$name, $age} = { name: "Ada", age: 36 }`), las fechas conservan zonas horarias IANA con `date diff` (`2025-03-09T12:00[America/New_York] | date diff 2025-03-08T12:00[America/New_York] --largest day`), y `$in` de un solo uso se procesa en *streaming* — inserte `collect` antes de sobrescribir el mismo archivo (`save --force`).
 
 ### Creando registros
 
@@ -2133,11 +2133,8 @@ Los cambios en Nu son cambios funcionales, lo que significa que trabajan en los 
 
 ```nu
 open edition.json |
-
   insert next_edition 2025 |
-
   append {edition: 2021 next_edition: 2023} |
-
   save -f edition2.json
 
 open edition.json
@@ -2586,9 +2583,7 @@ Una de las mayores ventajas de las herramientas CLI modernas es su capacidad par
 ```nu
 # skip-docker-exec (consulta web que requiere acceso a red en vivo)
 ddgr --json -n 3 "nushell data science" |
-
   from json |
-
   select title url
 ```
 
@@ -2965,13 +2960,9 @@ El siguiente código es una versión equivalente usando `append`:
 
 ```nu
 $dogs |
-
   append Polly |
-
   append ($cats | each { |elt| $"($elt) \(cat\)" }) |
-
   append [Porky Bessie] |
-
   append ...Nemo
 ```
 
@@ -3406,11 +3397,8 @@ A continuación se muestra una definición exhaustivamente documentada:
 ```nu
 # Comando de saludo personalizado que ilustra anotaciones y documentación
 @category utilidades
-
 @search-terms saludo bienvenida mensaje
-
 @example "Saludar indicando la edad" { greet "Carlos" --age 28 } --result ["Carlos", 28]
-
 def greet [
   name: string      # Nombre de la persona a saludar
   --age (-a): int   # Edad opcional de la persona
@@ -3937,19 +3925,12 @@ En primer lugar, se muestra cómo obtener las 10 palabras más frecuentes de `al
 
 ```nu
 open --raw alice.txt |
-
   str lowercase |
-
   parse --regex '(?P<word>[a-z]{2,})' |
-
   get word |
-
   uniq -c |
-
   rename word count |
-
   sort-by count --reverse |
-
   first 10
 ```
 
@@ -4185,9 +4166,9 @@ En `/data/ch04` disponemos de las implementaciones completas en Python (`top-wor
 ```nu
 bat top-words.py
 
-open --raw alice.txt | python3 top-words.py 5 | from csv
+open --raw alice.txt | python3 top-words.py 5 | from csv --infer
 
-open --raw alice.txt | python3 top-words.py 5 | from csv | save -f top_words_py.csv
+open --raw alice.txt | python3 top-words.py 5 | from csv --infer | save -f top_words_py.csv
 ```
 
 Ahora inspeccionemos el script en R (`top-words.R`), ejecutémoslo sobre `alice.txt`, transformemos su salida a una tabla de Nushell y guardémosla en `top_words_r.csv`:
@@ -4195,9 +4176,9 @@ Ahora inspeccionemos el script en R (`top-words.R`), ejecutémoslo sobre `alice.
 ```nu
 bat top-words.R
 
-open --raw alice.txt | Rscript top-words.R 5 | from csv
+open --raw alice.txt | Rscript top-words.R 5 | from csv --infer
 
-open --raw alice.txt | Rscript top-words.R 5 | from csv | save -f top_words_r.csv
+open --raw alice.txt | Rscript top-words.R 5 | from csv --infer | save -f top_words_r.csv
 ```
 
 ### Procesando Datos en Transmisión (*Streaming*) desde `stdin`
@@ -4404,9 +4385,9 @@ open cars.xlsx | get autos | save -f cars_exportado.csv
 Si deseamos filtrar únicamente los vehículos de la marca `toyota` usando una expresión regular (`^toyota$`), mostramos la tabla resultante y la guardamos en `cars_toyota.csv`:
 
 ```nu
-open cars.csv | where make =~ '^toyota$' | select make "body.style" "engine.size" horsepower price | first 8
+open --raw cars.csv | from csv --infer | where make =~ '^toyota$' | select make "body.style" "engine.size" horsepower price | first 8
 
-open cars.csv | where make =~ '^toyota$' | save -f cars_toyota.csv
+open --raw cars.csv | from csv --infer | where make =~ '^toyota$' | save -f cars_toyota.csv
 ```
 
 ## Consultando Bases de Datos Relacionales (SQLite)
@@ -5006,12 +4987,14 @@ En las herramientas clásicas de texto (`grep`, `sed`, `tr`, `sort`), filtrar u 
 
 En **Nushell**, al abrir un archivo CSV con `open`, el encabezado se convierte automáticamente en el esquema de nombres de columnas de la tabla, y cualquier operación (`sort-by`, `where`, `update`) actúa exclusivamente sobre las filas o la columna indicada sin corromper jamás el encabezado.
 
+> **Cambio en Nushell 0.118.0 (CSV/TSV como texto por defecto):** Desde `0.118.0`, `open archivo.csv`, `open archivo.tsv`, `from csv` y `from tsv` conservan todos los campos como **cadenas de texto por defecto** (`--no-infer` está obsoleto) para no perder ceros a la izquierda ni códigos. Cuando necesite comparaciones numéricas, estadística o modelado, use `open --raw tips.csv | from csv --infer` o convierta columnas explícitamente (`| into int size | into float bill`).
+
 Por ejemplo, en `/data/ch06`, convirtamos a mayúsculas únicamente la columna `day` de `tips.csv`, mostrando las primeras 5 filas y guardando la tabla resultante en `tips_day_upper.csv`:
 
 ```nu
-open tips.csv | update day { str uppercase } | first 5
+open --raw tips.csv | from csv --infer | update day { str uppercase } | first 5
 
-open tips.csv | update day { str uppercase } | save -f tips_day_upper.csv
+open --raw tips.csv | from csv --infer | update day { str uppercase } | save -f tips_day_upper.csv
 ```
 
 ### Realizando Consultas SQL en CSV
@@ -5021,7 +5004,7 @@ Cuando deseamos expresar transformaciones complejas utilizando sintaxis **SQL** 
 ```nu
 rm -f tips_temp.db
 
-open tips.csv | into sqlite tips_temp.db
+open --raw tips.csv | from csv --infer | into sqlite tips_temp.db
 
 open tips_temp.db | query db "SELECT bill, tip, day, time, size FROM main WHERE bill > 40.0 AND day LIKE 'S%'"
 
@@ -5033,11 +5016,11 @@ open tips_temp.db | query db "SELECT bill, tip, day, time, size FROM main WHERE 
 Para extraer un subconjunto de columnas en un orden específico utilizamos `select`, y para excluir una o más columnas conservando el resto utilizamos `reject`:
 
 ```nu
-open iris.csv | select sepal_length petal_length sepal_width petal_width | first 5
+open --raw iris.csv | from csv --infer | select sepal_length petal_length sepal_width petal_width | first 5
 
-open iris.csv | reject species | first 5
+open --raw iris.csv | from csv --infer | reject species | first 5
 
-open iris.csv | select sepal_length petal_length sepal_width petal_width | save -f iris_columnas_reordenadas.csv
+open --raw iris.csv | from csv --infer | select sepal_length petal_length sepal_width petal_width | save -f iris_columnas_reordenadas.csv
 ```
 
 ### Filtrando Filas
@@ -5045,11 +5028,11 @@ open iris.csv | select sepal_length petal_length sepal_width petal_width | save 
 En Nushell filtramos filas de tablas CSV combinando condiciones numéricas y expresiones regulares legibles mediante `where`:
 
 ```nu
-open tips.csv | where size >= 5 | first 6
+open --raw tips.csv | from csv --infer | where size >= 5 | first 6
 
-open tips.csv | where bill > 40.0 and day =~ '^S'
+open --raw tips.csv | from csv --infer | where bill > 40.0 and day =~ '^S'
 
-open tips.csv | where bill > 40.0 and day =~ '^S' | save -f tips_altos_finde.csv
+open --raw tips.csv | from csv --infer | where bill > 40.0 and day =~ '^S' | save -f tips_altos_finde.csv
 ```
 
 ### Combinar Columnas (y Robustez ante Comas Internas)
@@ -5081,13 +5064,13 @@ $nombres_limpios | save -f names_completos.csv
 En `/data/ch06` podemos dividir `tips.csv` en tres archivos CSV con distintas columnas (`bills.csv`, `datetime.csv` y `customers.csv`) y luego volver a unirlos horizontalmente lado a lado mediante el comando **`merge`**, guardando el resultado en `tips_horizontal.csv`:
 
 ```nu
-open tips.csv | select bill tip | save -f bills.csv
+open --raw tips.csv | from csv --infer | select bill tip | save -f bills.csv
 
-open tips.csv | select day time | save -f datetime.csv
+open --raw tips.csv | from csv --infer | select day time | save -f datetime.csv
 
-open tips.csv | select sex smoker size | save -f customers.csv
+open --raw tips.csv | from csv --infer | select sex smoker size | save -f customers.csv
 
-let unido_horizontal = open bills.csv | merge (open customers.csv) | merge (open datetime.csv)
+let unido_horizontal = open --raw bills.csv | from csv --infer | merge (open --raw customers.csv | from csv --infer) | merge (open datetime.csv)
 
 $unido_horizontal | first 5
 
@@ -5099,10 +5082,10 @@ $unido_horizontal | save -f tips_horizontal.csv
 Cuando dos tablas comparten una columna clave (como `species` en `iris.csv` e `irismeta.csv`), realizamos un cruce relacional (*inner join*) con el comando **`join`**, seleccionamos las columnas de interés y guardamos el resultado en `iris_usda.csv`:
 
 ```nu
-open irismeta.csv
+open --raw irismeta.csv | from csv --infer
 
-let iris_enriquecido = open iris.csv
-    | join (open irismeta.csv) species
+let iris_enriquecido = open --raw iris.csv | from csv --infer
+    | join (open --raw irismeta.csv | from csv --infer) species
     | select sepal_length sepal_width species usda_id
 
 $iris_enriquecido | slice 48..53
@@ -5131,9 +5114,9 @@ De igual manera, a partir de la tabla HTML convertida a JSON en `table.json` (li
 
 ```nu
 # skip-docker-exec (requiere descarga web previa de Wikipedia)
-open countries.csv | first 10
+open --raw countries.csv | from csv --infer | first 10
 
-open countries.csv | first 10 | save -f countries_top10.csv
+open --raw countries.csv | from csv --infer | first 10 | save -f countries_top10.csv
 ```
 
 
@@ -5188,7 +5171,7 @@ ls vgsales.csv
 Ahora, se puede cargar el archivo `vgsales.csv` en un DataFrame de Polars de la siguiente manera:
 
 ```nu
-let df = open vgsales.csv | polars into-df
+let df = open --raw vgsales.csv | from csv --infer | polars into-df
 
 $df | polars first 5 | polars collect
 
@@ -5210,7 +5193,7 @@ $df | polars schema
 Se observa que algunas variables aparecen de tipo `object`, que es el tipo de datos predeterminado para Polars cuando no se especifica un tipo de datos específico. En estos casos, se puede especificar el tipo de datos adecuado usando el comando `polars into-df` con la opción `--schema`.
 
 ```nu
-let df = open vgsales.csv
+let df = open --raw vgsales.csv | from csv --infer
   | polars into-df --schema {
       number: i64,
       game: str,
@@ -5353,13 +5336,9 @@ Se pueden agrupar y agregar datos en un `DataFrame` usando los comandos `group-b
 
 ```nu
 $df_filtered |
-
   polars group-by developer |
-
   polars agg (polars col game | polars count) |
-
   polars sort-by game --reverse [true] |
-
   polars collect
 ```
 
@@ -5367,16 +5346,12 @@ $df_filtered |
 
 ```nu
 $df_filtered |
-
   polars group-by developer |
-
   polars agg [
     (polars col price | polars mean | polars as "price_mean"),
     (polars col game  | polars count | polars as "n_games")
   ] |
-
   polars sort-by developer |
-
   polars collect
 ```
 
@@ -5388,7 +5363,6 @@ $df_filtered | polars select release_date | polars collect
 
 #primero se extrae año, luego se agrupa
 let data_by_year = $df_filtered |
-
   polars with-column [
     (polars col release_date
        | polars str-replace-all --pattern ".*,\\s*(\\d{4})$" --replace "$1" # extrae el año
@@ -5396,16 +5370,12 @@ let data_by_year = $df_filtered |
        | polars cast i64
        | polars as "year")
    ] |
-
   polars group-by year |
-
   polars agg [
     (polars col price | polars mean | polars as "price_mean"),
     (polars col game  | polars count | polars as "n_games")
   ] |
-
   polars sort-by year |
-
   polars collect
 
 #se visualiza
@@ -5467,7 +5437,6 @@ Primero, se preparan los datos para el pivoteo:
 
 ```nu
 let df_aggregated = $df_filtered |
-
   polars with-column [
     (polars col release_date
       | polars str-replace-all --pattern ".*,\\s*(\\d{4})$" --replace "$1"
@@ -5476,15 +5445,12 @@ let df_aggregated = $df_filtered |
       | polars as "year"
     )
   ] |
-
   polars select [
     (polars col developer)
     (polars col price)
     (polars col year)
   ] |
-
   polars group-by [developer year] |
-
   polars agg [(polars col price | polars mean | polars as price_mean)]
 
 $df_aggregated | polars collect
@@ -5500,8 +5466,7 @@ Se hace el pivoteo:
 let df_pivoted = $df_aggregated
   | polars sort-by year
   | polars collect
-  | polars pivot --index [developer] --on [year] --values [price_mean]
-    --stable
+  | polars pivot --index [developer] --on [year] --values [price_mean] --stable
   | polars collect
   | polars sort-by developer
   | polars collect
@@ -5567,11 +5532,11 @@ open --raw venture.csv | lines | first 5
 Al abrirlo de forma estructurada con `open venture.csv`, Nushell interpreta automáticamente la primera línea como encabezado y tipifica cada columna. Podemos consultar el número total de registros con `length` y listar los nombres de las columnas junto con su índice usando `columns` y `enumerate`:
 
 ```nu
-open venture.csv | length
+open --raw venture.csv | from csv --infer | length
 
-open venture.csv | columns | enumerate | first 15
+open --raw venture.csv | from csv --infer | columns | enumerate | first 15
 
-open venture.csv | columns | enumerate | wrap col_info | flatten | save -f venture_columns.csv
+open --raw venture.csv | from csv --infer | columns | enumerate | wrap col_info | flatten | save -f venture_columns.csv
 ```
 
 ### Inspeccionando Tipos de Datos e Inferencia de Esquemas
@@ -5579,17 +5544,17 @@ open venture.csv | columns | enumerate | wrap col_info | flatten | save -f ventu
 Veamos el archivo `datatypes.csv`, diseñado específicamente para ilustrar distintos tipos de datos (enteros, flotantes, booleanos, fechas y cadenas):
 
 ```nu
-open datatypes.csv
+open --raw datatypes.csv | from csv --infer
 
-open datatypes.csv | save -f datatypes_copy.json
+open --raw datatypes.csv | from csv --infer | save -f datatypes_copy.json
 ```
 
 Para conocer el tipo exacto que Nushell o Polars asignó a cada columna, podemos emplear `describe` o convertir la tabla a un DataFrame de Polars y consultar `polars schema`:
 
 ```nu
-open datatypes.csv | polars into-df | polars schema | transpose column dtype
+open --raw datatypes.csv | from csv --infer | polars into-df | polars schema | transpose column dtype
 
-open datatypes.csv | polars into-df | polars schema | transpose column dtype | save -f datatypes_schema.csv
+open --raw datatypes.csv | from csv --infer | polars into-df | polars schema | transpose column dtype | save -f datatypes_schema.csv
 ```
 
 ### Identificando Valores Únicos y Eliminando Columnas Constantes
@@ -5599,7 +5564,7 @@ En muchos conjuntos de datos administrativos o financieros (como `venture.csv`),
 En Nushell podemos detectar el número de valores únicos de cada columna trasponiendo el primer registro o iterando sobre los nombres de las columnas con `get` y `uniq`:
 
 ```nu
-let df = open venture.csv
+let df = open --raw venture.csv | from csv --infer
 
 let non_const_cols = $df | columns | where {|c| ($df | get $c | uniq | length) > 1 }
 
@@ -5615,9 +5580,9 @@ Observa la claridad del flujo: identificamos programáticamente todas las column
 Trabajemos ahora con el clásico conjunto de datos `tips.csv` (propinas en un restaurante según el total de la cuenta, sexo, hábito de fumar, día, horario y tamaño del grupo), ubicado en `/data/ch07/tips.csv`:
 
 ```nu
-open tips.csv | first 10
+open --raw tips.csv | from csv --infer | first 10
 
-open tips.csv | first 10 | save -f tips_sample.csv
+open --raw tips.csv | from csv --infer | first 10 | save -f tips_sample.csv
 ```
 
 ### Estadísticas con `math` y `polars summary` en Nushell
@@ -5625,27 +5590,27 @@ open tips.csv | first 10 | save -f tips_sample.csv
 Nushell incluye la familia de comandos `math` (`math sum`, `math avg`, `math median`, `math stddev`, `math variance`, `math min`, `math max`, `math mode`), que operan sobre listas numéricas o sobre todas las columnas numéricas de una tabla:
 
 ```nu
-open tips.csv | select bill tip size | math avg
+open --raw tips.csv | from csv --infer | select bill tip size | math avg
 
-open tips.csv | select bill tip size | math stddev
+open --raw tips.csv | from csv --infer | select bill tip size | math stddev
 
-open tips.csv | select bill tip size | math median | save -f tips_median.json
+open --raw tips.csv | from csv --infer | select bill tip size | math median | save -f tips_median.json
 ```
 
 Si deseamos obtener simultáneamente el conteo, media, desviación estándar, mínimo, cuartiles (25%, 50%, 75%) y máximo de todas las variables del dataset, `polars summary` genera una tabla resumen completa en un solo paso:
 
 ```nu
-open tips.csv | polars into-df | polars summary | polars collect | polars into-nu
+open --raw tips.csv | from csv --infer | polars into-df | polars summary | polars collect | polars into-nu
 
-open tips.csv | polars into-df | polars summary | polars collect | polars into-nu | save -f tips_summary.csv
+open --raw tips.csv | from csv --infer | polars into-df | polars summary | polars collect | polars into-nu | save -f tips_summary.csv
 ```
 
 Para variables categóricas (como `day` o `time`), el comando nativo `histogram` calcula el conteo absoluto, cuantiles y porcentaje relativo, incluyendo además un gráfico de barras ASCII en la propia tabla:
 
 ```nu
-open tips.csv | histogram day
+open --raw tips.csv | from csv --infer | histogram day
 
-open tips.csv | histogram day | save -f tips_day_freq.csv
+open --raw tips.csv | from csv --infer | histogram day | save -f tips_day_freq.csv
 ```
 
 ### Transformaciones y Resúmenes Estadísticos con Scripts en R y Python
@@ -5661,9 +5626,9 @@ bat mutate_tips.R
 Al ejecutar `Rscript mutate_tips.R` y canalizar su salida hacia `from csv`, Nushell recibe una tabla tipada que podemos filtrar, ordenar y guardar en disco:
 
 ```nu
-Rscript mutate_tips.R | from csv | first 10
+Rscript mutate_tips.R | from csv --infer | first 10
 
-Rscript mutate_tips.R | from csv | save -f tips_with_percent.csv
+Rscript mutate_tips.R | from csv --infer | save -f tips_with_percent.csv
 ```
 
 Del mismo modo, el script `summary_tips.R` agrupa las propinas por día y horario (`group_by(day, time)`) y calcula el conteo, la cuenta media y la propina media:
@@ -5671,9 +5636,9 @@ Del mismo modo, el script `summary_tips.R` agrupa las propinas por día y horari
 ```nu
 bat summary_tips.R
 
-Rscript summary_tips.R | from csv | sort-by mean_tip -r
+Rscript summary_tips.R | from csv --infer | sort-by mean_tip -r
 
-Rscript summary_tips.R | from csv | sort-by mean_tip -r | save -f tips_grouped_summary.csv
+Rscript summary_tips.R | from csv --infer | sort-by mean_tip -r | save -f tips_grouped_summary.csv
 ```
 
 Y con Python (`corr_tips.py`), podemos calcular la matriz de correlación de Pearson entre `bill`, `tip` y `size` usando `pandas` y devolverla como tabla a Nushell:
@@ -5681,9 +5646,9 @@ Y con Python (`corr_tips.py`), podemos calcular la matriz de correlación de Pea
 ```nu
 bat corr_tips.py
 
-python3 corr_tips.py | from csv
+python3 corr_tips.py | from csv --infer
 
-python3 corr_tips.py | from csv | save -f tips_correlations.csv
+python3 corr_tips.py | from csv --infer | save -f tips_correlations.csv
 ```
 
 ## Creando Visualizaciones Estadísticas desde la Línea de Comandos
@@ -5797,9 +5762,9 @@ timg -g 80x25 tips_density.png
 Cuando trabajamos con registros indexados en el tiempo, como la serie de fallecimientos mensuales por accidentes de tránsito en el Reino Unido (`Fatalities.csv`), un gráfico de líneas revela tendencias seculares y patrones estacionales. Veamos y ejecutemos `plot_accident.R`:
 
 ```nu
-open Fatalities.csv | first 5
+open --raw Fatalities.csv | from csv --infer | first 5
 
-open Fatalities.csv | first 5 | save -f fatalities_head.csv
+open --raw Fatalities.csv | from csv --infer | first 5 | save -f fatalities_head.csv
 
 bat plot_accident.R
 
@@ -5973,11 +5938,11 @@ GNU `parallel` lee argumentos desde la entrada estándar (o tras el separador `:
 Veamos cómo invocar `parallel` desde Nushell sobre `input.csv` usando `--colsep ','` y `--header :` para referenciar columnas por nombre o posición, y convertir la salida de nuevo en una tabla de Nushell:
 
 ```nu
-open input.csv
+open --raw input.csv | from csv --infer
 
 open --raw input.csv | parallel --colsep ',' --header : "echo {name}:{quantity}" | lines | where ($it | str contains ":") | split column ":" nombre cantidad | collect | save -f input_parallel.csv
 
-open input_parallel.csv
+open --raw input_parallel.csv | from csv --infer
 ```
 
 ### Controlando el Número de Trabajos Concurrentes
@@ -6098,9 +6063,11 @@ Los archivos `wine-red.csv` (1.599 vinos tintos) y `wine-white.csv` (4.898 vinos
 Concatenamos ambos conjuntos en una única tabla unificada (`wine-both.csv`), creando la columna categórica `type` y guardando el resultado en disco:
 
 ```nu
-let red = open wine-red.csv | insert type "red"
+let red = open --raw wine-red.csv
+  | from csv --infer | insert type "red"
 
-let white = open wine-white.csv | insert type "white"
+let white = open --raw wine-white.csv
+  | from csv --infer | insert type "white"
 
 let both = $red | append $white
 
@@ -6112,9 +6079,9 @@ $both | save -f wine-both-generated.csv
 A continuación, verificamos el balance de clases (`red` frente a `white`) con `histogram`:
 
 ```nu
-open wine-both.csv | histogram type
+open --raw wine-both.csv | from csv --infer | histogram type
 
-open wine-both.csv
+open --raw wine-both.csv | from csv --infer
 | histogram type
 | save -f wine_type_distribution.csv
 ```
@@ -6189,7 +6156,8 @@ El contenedor `dsin` incorpora **Tapkee** ([Lisitsyn et al., 2013](#ref-lisitsyn
 Ejecutar `tapkee` directamente exige un pipeline de tres etapas en Nushell: preprocesar la matriz de entrada, invocar el ejecutable nativo y posprocesar el flujo resultante de coordenadas. En primer lugar, seleccionamos 200 observaciones de `wine-both.csv`, descartamos `type` y `quality` para conservar únicamente las 11 mediciones continuas, serializamos una matriz CSV sin encabezados y llamamos a `tapkee`:
 
 ```nu
-let sample_w = open wine-both.csv | first 200
+let sample_w = open --raw wine-both.csv
+  | from csv --infer | first 200
 
 $sample_w
   | reject type quality
@@ -6198,7 +6166,7 @@ $sample_w
 
 let tk_cmd = [
   "-i" "wine_matrix.csv" "-o" "wine_pca_raw.csv"
-  "-m" "pca" "-td" "2" "--delimiter" ","
+  "-m" "pca" "--td" "2" "--delimiter" ","
 ]
 
 tapkee ...$tk_cmd
@@ -6263,7 +6231,7 @@ export def tapkee-reduce [
 
   let tk_args = [
     "-i" $tmp_in "-o" $tmp_out
-    "-m" $norm_m "-td" ($target_dim | into string)
+    "-m" $norm_m "--td" ($target_dim | into string)
     "--delimiter" ","
   ]
   tapkee ...$tk_args
@@ -6306,7 +6274,7 @@ let features = [
   "total_sulfur_dioxide" "density" "ph" "sulphates" "alcohol"
 ]
 
-let pca_res = open wine-both.csv
+let pca_res = open --raw wine-both.csv | from csv --infer
   | first 200
   | tapkee-reduce --method pca --cols $features
   | select type quality dim_1 dim_2
@@ -6319,7 +6287,7 @@ $pca_res | save -f wine_pca_tapkee.csv
 Cambiando `--method pca` por `--method t-sne` calculamos una incrustación no lineal bidimensional a través de la misma interfaz:
 
 ```nu
-let tsne_res = open wine-both.csv
+let tsne_res = open --raw wine-both.csv | from csv --infer
   | first 150
   | tapkee-reduce --method t-sne --cols $features
   | select type quality dim_1 dim_2
@@ -6374,7 +6342,7 @@ Observamos las tres etapas estadísticas y de entrada/salida en `pca_wine.R`:
 Ejecutar `Rscript pca_wine.R | from csv` convierte la salida de R en una tabla estructurada de Nushell:
 
 ```nu
-let pca_r = Rscript pca_wine.R | from csv
+let pca_r = Rscript pca_wine.R | from csv --infer
 
 $pca_r
 
@@ -6432,7 +6400,7 @@ Tres elementos clave alinean `pca_wine.py` con su versión en R:
 Ejecutamos `pca_wine.py` y comprobamos que Python y R coinciden con dos decimales de precisión tanto en la varianza marginal como en la acumulada:
 
 ```nu
-let pca_py = python3 pca_wine.py | from csv
+let pca_py = python3 pca_wine.py | from csv --infer
 
 $pca_py
 ```
@@ -6509,9 +6477,9 @@ Tres bloques algorítmicos componen `vif_pcr_fish.py`:
 Ejecutar el script en Nushell evidencia una colinealidad extrema entre las tres medidas de longitud (`Length1`, `Length2` y `Length3` superan $\text{VIF} > 1.200$), mientras que dos componentes ortogonales preservan $R^2 \approx 0,87$:
 
 ```nu
-python3 vif_pcr_fish.py | from csv
+python3 vif_pcr_fish.py | from csv --infer
 
-open fish_vif_py.csv | sort-by vif -r
+open --raw fish_vif_py.csv | from csv --infer | sort-by vif -r
 ```
 
 Validamos la misma comparación de PCR en R mediante `vif_pcr_fish.R`:
@@ -6553,7 +6521,7 @@ write.csv(out_comp, stdout(), row.names = FALSE, quote = FALSE)
 En `vif_pcr_fish.R`, `lm(Weight ~ .)` ajusta el modelo lineal completo de cinco variables, `prcomp(X, scale. = TRUE)` genera los componentes principales estandarizados (`pca$x[, 1:2]`) y `lm(y ~ pca$x[, 1:2])` efectúa la regresión del peso de los peces sobre esas dos puntuaciones ortogonales antes de emitir la tabla comparativa hacia `stdout()`:
 
 ```nu
-Rscript vif_pcr_fish.R | from csv
+Rscript vif_pcr_fish.R | from csv --infer
 ```
 
 ## Agrupamiento o Clustering
@@ -6632,10 +6600,10 @@ Tres decisiones de diseño permiten que `kmeans_cluster.py` opere como un filtro
 Antes de utilizar cualquier función envoltorio en Nushell, ejecutamos `kmeans_cluster.py` directamente en un pipeline básico: Nushell serializa `wine-both.csv` a formato CSV sobre la salida estándar, Python calcula dos clústeres estandarizados excluyendo `type` y `quality`, y Nushell procesa el flujo retornado mediante `from csv` para tabular los clústeres frente a las variedades reales en Polars:
 
 ```nu
-let raw_km = open wine-both.csv
+let raw_km = open --raw wine-both.csv | from csv --infer
   | to csv
   | python3 kmeans_cluster.py --k 2 --exclude "type,quality"
-  | from csv
+  | from csv --infer
 
 $raw_km
   | select type quality alcohol volatile_acidity cluster
@@ -6694,7 +6662,7 @@ export def kmeans-cluster [
     "--exclude" $lbl
     ...$cols_flag
   ]
-  let res = python3 $py_km ...$km_args | from csv
+  let res = python3 $py_km ...$km_args | from csv --infer
   rm -f $tmp_in
   $res
 }
@@ -6711,7 +6679,7 @@ let features = [
   "total_sulfur_dioxide" "density" "ph" "sulphates" "alcohol"
 ]
 
-let clustered = open wine-both.csv
+let clustered = open --raw wine-both.csv | from csv --infer
   | kmeans-cluster --k 2 --cols $features
 
 $clustered
@@ -6776,7 +6744,7 @@ write.csv(out, stdout(), row.names = FALSE, quote = FALSE)
 Observamos cómo `cluster_wine.R` estandariza los predictores mediante `scale()`, ejecuta el algoritmo de Hartigan-Wong sobre 20 inicios independientes (`kmeans(X, centers = 2, nstart = 20)`) y consolida los tamaños muestrales (`km$size`), la dispersión interna (`km$withinss`) y las frecuencias de contingencia (`table(df$cluster, df$type)`) en una tabla CSV emitida directamente a `stdout()`:
 
 ```nu
-let km_r = Rscript cluster_wine.R | from csv
+let km_r = Rscript cluster_wine.R | from csv --infer
 
 $km_r
 
@@ -6826,7 +6794,7 @@ pd.DataFrame(rows).to_csv(sys.stdout, index=False)
 Dentro del ciclo, `silhouette_score(..., sample_size=1500, random_state=42)` estima el contraste cohesión-separación en tiempo $O(m^2)$ sobre una submuestra fija para evitar el costo cuadrático de $6{,}497^2$ distancias por pares, guardando las asignaciones para $K = 2$ y transmitiendo la tabla métrica hacia `sys.stdout`:
 
 ```nu
-let km_py = python3 cluster_wine.py | from csv
+let km_py = python3 cluster_wine.py | from csv --infer
 
 $km_py
 
@@ -6874,7 +6842,7 @@ write.csv(out, stdout(), row.names = FALSE, quote = FALSE)
 Tres operaciones definen `hclust_fish.R`: `dist(X, method = "euclidean")` calcula la matriz de distancias por pares de $159 \times 159$ sobre las variables morfométricas estandarizadas, `hclust(d, method = "ward.D2")` genera el dendrograma de varianza mínima y `cutree(hc, k = 3)` divide el árbol en tres grupos morfológicos cuyas especies biológicas predominantes se resumen mediante `max.col(tab)`:
 
 ```nu
-let hc_r = Rscript hclust_fish.R | from csv
+let hc_r = Rscript hclust_fish.R | from csv --infer
 
 $hc_r
 
@@ -6922,7 +6890,7 @@ pd.DataFrame(rows).to_csv(sys.stdout, index=False)
 Tras el escalamiento $z$-score (`StandardScaler`), `AgglomerativeClustering(n_clusters=k, linkage="ward")` calcula las uniones deterministas de Ward, almacena las asignaciones con $K = 3$ y canaliza las puntuaciones de silueta para cada nivel de corte hacia `sys.stdout`:
 
 ```nu
-let hc_py = python3 hclust_fish.py | from csv
+let hc_py = python3 hclust_fish.py | from csv --infer
 
 $hc_py
 ```
@@ -6980,7 +6948,7 @@ pd.DataFrame(rows).to_csv(sys.stdout, index=False)
 En `cluster_eval.py`, `StandardScaler` homogeniza las escalas monetarias y etarias, el ciclo `range(2, 7)` evalúa cada modelo ajustado sobre los tres índices simultáneamente y la exportación `pd.DataFrame(rows).to_csv(sys.stdout, index=False)` emite una tabla de evaluación ordenada directamente en Nushell:
 
 ```nu
-let eval_b = python3 cluster_eval.py | from csv
+let eval_b = python3 cluster_eval.py | from csv --infer
 
 $eval_b | save -f banco_cluster_eval.csv
 
@@ -7134,7 +7102,7 @@ out.to_csv(sys.stdout, index=False)
 En `dbscan_fish.py`, `StandardScaler` normaliza las seis dimensiones morfométricas para que el radio esférico `eps=0.9` opere uniformemente sobre pesos y longitudes, `DBSCAN(eps=0.9, min_samples=4).fit_predict` asigna puntos centrales a identificadores no negativos y valores anómalos a `-1`, y `groupby("cluster").agg(...)` calcula los promedios morfológicos canalizados hacia `sys.stdout`:
 
 ```nu
-python3 dbscan_fish.py | from csv
+python3 dbscan_fish.py | from csv --infer
 ```
 
 Observamos cómo los especímenes atípicos de gran tamaño (`avg_weight` superior a 1.000 g) quedan aislados en el clúster `-1` (`Noise / Outliers`) en lugar de distorsionar la partición morfológica principal.
@@ -7175,7 +7143,7 @@ write.csv(out, stdout(), row.names = FALSE, quote = FALSE)
 Utilizando la biblioteca `cluster` de R, la función `pam(X, k = 3, metric = "euclidean")` ejecuta las fases BUILD y SWAP sobre atributos estandarizados, `silhouette(fit_pam)` obtiene los anchos de silueta individuales (`sil[, 3]`) y `fit_pam$clusinfo[, 1]` reporta los tamaños de cada clúster hacia la salida estándar:
 
 ```nu
-Rscript pam_fish.R | from csv
+Rscript pam_fish.R | from csv --infer
 ```
 
 ## Regresión: Predicción de la Calidad del Vino
@@ -7214,7 +7182,7 @@ Tres componentes sintácticos definen el formato de `vw`:
 Antes de recurrir a cualquier comando envoltorio, implementamos el flujo completo de Vowpal Wabbit directamente desde Nushell. En primer lugar, dividimos `wine-white.csv` en 3.500 filas de entrenamiento y 1.398 filas de prueba, transformamos cada fila al formato `<quality> |f <col>:<val>` y verificamos la estructura resultante:
 
 ```nu
-let data = open wine-white.csv
+let data = open --raw wine-white.csv | from csv --infer
 
 let train = $data | first 3500
 
@@ -7395,7 +7363,7 @@ export def vw-regress [
 Con estos comandos disponibles en la shell, el procedimiento completo se reduce a una sola llamada reproducible:
 
 ```nu
-let data = open wine-white.csv
+let data = open --raw wine-white.csv | from csv --infer
 
 let train = $data | first 3500
 
@@ -7466,9 +7434,10 @@ Tres etapas analíticas articulan `regress_wine.R`:
 Ejecutar `regress_wine.R` y procesar su salida estándar con `from csv` permite clasificar los predictores estadísticamente significativos ($\alpha = 0.01$) según la magnitud de su efecto:
 
 ```nu
-Rscript regress_wine.R | from csv | save -f wine_regression_r.csv
+Rscript regress_wine.R | from csv --infer
+  | save -f wine_regression_r.csv
 
-let sig = open wine_regression_r.csv
+let sig = open --raw wine_regression_r.csv | from csv --infer
   | where p_value < 0.01
   | sort-by t_stat -r
 
@@ -7544,9 +7513,10 @@ Tres elecciones de diseño aportan solidez a `regress_wine.py` dentro de un pipe
 3. **Emisión dual en CSV:** Escribir las métricas en muestra de prueba (`mae`, `rmse` y `r2`) tanto en `wine_reg_metrics_py.csv` como en `sys.stdout` permite a Nushell comparar la generalización paramétrica y no paramétrica en una sola línea de comandos:
 
 ```nu
-python regress_wine.py | from csv
+python regress_wine.py | from csv --infer
 
-python regress_wine.py | from csv | save -f wine_regression_py.csv
+python regress_wine.py | from csv --infer
+  | save -f wine_regression_py.csv
 ```
 
 ## Clasificación Supervisada
@@ -7564,11 +7534,12 @@ En lugar de leer un único archivo arbitrario, SKLL requiere directorios separad
 ```nu
 mkdir /tmp/skll_demo/train /tmp/skll_demo/test
 
-let red = open wine-red.csv | insert type "red"
+let red = open --raw wine-red.csv
+  | from csv --infer | insert type "red"
 
 let n_red = $red | length
 
-let white_s = open wine-white.csv
+let white_s = open --raw wine-white.csv | from csv --infer
   | insert type "white"
   | first $n_red
 
@@ -7585,7 +7556,7 @@ $bal | skip $n_test | save -f /tmp/skll_demo/train/features.csv
 
 rm -rf /tmp/skll_demo
 
-open train/features.csv
+open --raw train/features.csv | from csv --infer
 | select id type alcohol volatile_acidity chlorides
 | first 3
 ```
@@ -7645,7 +7616,7 @@ run_experiment -l classify.cfg out+err> /dev/null
 
 ls output/wine* | select name size | first 5
 
-open output/wine_summary.tsv
+open --raw output/wine_summary.tsv | from tsv --infer
 | select learner_name feature_scaling accuracy
 | sort-by accuracy -r
 ```
@@ -7747,10 +7718,10 @@ Tres etapas articulan `classify_wine.R`:
 3. **Descomposición de la matriz de confusión:** Conteos explícitos de verdaderos positivos (`tp`), verdaderos negativos (`tn`), falsos positivos (`fp`) y falsos negativos (`fn`) acompañan a las métricas de precisión, sensibilidad y valor $F_1$ sobre la salida estándar:
 
 ```nu
-Rscript classify_wine.R | from csv
+Rscript classify_wine.R | from csv --infer
 
 Rscript classify_wine.R
-| from csv
+| from csv --infer
 | save -f wine_classification_r.csv
 ```
 
@@ -7818,10 +7789,10 @@ out_df.to_csv(sys.stdout, index=False)
 Excluir `id` y `type` reproduce la especificación utilizada en R, `make_pipeline(StandardScaler(), LogisticRegression(...))` evita fugas de escala hacia el conjunto de prueba, e iterar sobre `models.items()` emite filas comparables con `accuracy`, `precision_red`, `recall_red` y `f1_red` hacia `sys.stdout`:
 
 ```nu
-python classify_wine.py | from csv
+python classify_wine.py | from csv --infer
 
 python classify_wine.py
-| from csv
+| from csv --infer
 | save -f wine_classification_py.csv
 ```
 
@@ -7883,9 +7854,9 @@ write.csv(out, stdout(), row.names = FALSE, quote = FALSE)
 En `dt_banco.R`, la configuración `rpart(..., method = "class", control = rpart.control(maxdepth = 4))` limita la profundidad del árbol a cuatro niveles para evitar memorización sobre los seis predictores demográficos y financieros, mientras que las condiciones `has_r1`/`has_c1` previenen fallos de indexación en la matriz de confusión si una partición no genera predicciones para alguna clase:
 
 ```nu
-Rscript dt_banco.R | from csv
+Rscript dt_banco.R | from csv --infer
 
-Rscript dt_banco.R | from csv | save -f banco_dt_r.csv
+Rscript dt_banco.R | from csv --infer | save -f banco_dt_r.csv
 ```
 
 Ahora examinamos la implementación correspondiente con `scikit-learn` en `dt_banco.py`:
@@ -7943,9 +7914,9 @@ out.to_csv(sys.stdout, index=False)
 Utilizando el criterio de impureza Gini de CART con `max_depth=4` y protección `zero_division=0`, `dt_banco.py` emite columnas de evaluación idénticas para comparar árboles de R y Python en Nushell:
 
 ```nu
-python dt_banco.py | from csv
+python dt_banco.py | from csv --infer
 
-python dt_banco.py | from csv | save -f banco_dt_py.csv
+python dt_banco.py | from csv --infer | save -f banco_dt_py.csv
 ```
 
 ### Clasificación con k-Vecinos Más Cercanos
@@ -8009,9 +7980,9 @@ write.csv(out, stdout(), row.names = FALSE, quote = FALSE)
 Tras centrar y escalar los seis predictores (`scale(df[, features])`), `knn_banco.R` evalúa entornos impares $k \in \{3, 5, 7\}$ (evitando empates en votación binaria) mediante `class::knn` y apila las métricas con `do.call(rbind, rows)`:
 
 ```nu
-Rscript knn_banco.R | from csv
+Rscript knn_banco.R | from csv --infer
 
-Rscript knn_banco.R | from csv | save -f banco_knn_r.csv
+Rscript knn_banco.R | from csv --infer | save -f banco_knn_r.csv
 ```
 
 Comparamos esta estructura con `knn_banco.py`, que ajusta `StandardScaler()` estrictamente sobre `X_train` antes de transformar `X_test`:
@@ -8075,9 +8046,9 @@ out_df.to_csv(sys.stdout, index=False)
 Ejecutar `knn_banco.py` desde Nushell permite constatar la sensibilidad de las votaciones espaciales ante el radio de vecindad $k$:
 
 ```nu
-python knn_banco.py | from csv
+python knn_banco.py | from csv --infer
 
-python knn_banco.py | from csv | save -f banco_knn_py.csv
+python knn_banco.py | from csv --infer | save -f banco_knn_py.csv
 ```
 
 ### Naïve Bayes Generativo frente a SVMs con Núcleo RBF
@@ -8147,11 +8118,13 @@ out_df.to_csv(sys.stdout, index=False)
 En este script, `GaussianNB` ajusta densidades gaussianas univariadas condicionales $\mathcal{N}(\mu_{jc}, \sigma_{jc}^2)$ sobre cada atributo bancario, mientras que `SVC(kernel="rbf", C=1.0)` proyecta los datos a un espacio de funciones de base radial gaussiana $K(x, x') = \exp(-\gamma \|x - x'\|^2)$ para aislar segmentos no lineales de prestatarios:
 
 ```nu
-python nb_svm_banco.py | from csv
+python nb_svm_banco.py | from csv --infer
 
-python nb_svm_banco.py | from csv | save -f banco_nb_svm_py.csv
+python nb_svm_banco.py | from csv --infer
+  | save -f banco_nb_svm_py.csv
 
-open banco_nb_svm_py.csv | sort-by f1_score -r
+open --raw banco_nb_svm_py.csv
+  | from csv --infer | sort-by f1_score -r
 ```
 
 ### Redes Neuronales Prealimentadas: Perceptrón Multicapa
@@ -8221,9 +8194,9 @@ out.to_csv(sys.stdout, index=False)
 Tres detalles destacan en `mlp_banco.py`: la estandarización de entrada evita que los gradientes iniciales caigan en zonas de saturación, `MLPClassifier(..., max_iter=500)` optimiza la entropía cruzada mediante el optimizador Adam, y registrar `int(clf.n_iter_)` junto al puntaje $F_1$ permite a Nushell auditar el costo computacional de convergencia:
 
 ```nu
-python mlp_banco.py | from csv
+python mlp_banco.py | from csv --infer
 
-python mlp_banco.py | from csv | save -f banco_mlp_py.csv
+python mlp_banco.py | from csv --infer | save -f banco_mlp_py.csv
 ```
 
 La red de dos capas `(16, 8)` alcanza un puntaje $F_1$ cercano a $0.90+$ sobre la clase minoritaria de créditos. Finalmente, examine la implementación de una capa oculta cuasi-Newton en R dentro de `mlp_banco.R`:
@@ -8283,9 +8256,9 @@ write.csv(out, stdout(), row.names = FALSE, quote = FALSE)
 En `mlp_banco.R`, la llamada `nnet(..., size = 6, decay = 0.01, maxit = 400, trace = FALSE)` ajusta seis unidades logísticas ocultas mediante optimización BFGS con decaimiento de pesos $L_2$ (`0.01`) suprimiendo registros de iteración (`trace = FALSE`) para emitir texto CSV puro hacia `stdout()`:
 
 ```nu
-Rscript mlp_banco.R | from csv
+Rscript mlp_banco.R | from csv --infer
 
-Rscript mlp_banco.R | from csv | save -f banco_mlp_r.csv
+Rscript mlp_banco.R | from csv --infer | save -f banco_mlp_r.csv
 ```
 
 ## Modelado Moderno Nativo de Pipelines
@@ -8393,11 +8366,11 @@ Tres elementos arquitectónicos facilitan el procesamiento en flujos en `umap_re
 Pruebe `umap_reduce.py` directamente sobre un subconjunto de 200 observaciones de `wine-both.csv` a través de un pipeline básico:
 
 ```nu
-let raw_umap = open wine-both.csv
+let raw_umap = open --raw wine-both.csv | from csv --infer
   | first 200
   | to csv
   | python umap_reduce.py --label-col type --cols "alcohol,density"
-  | from csv
+  | from csv --infer
 
 $raw_umap | select type quality umap_1 umap_2 | first 3
 ```
@@ -8446,7 +8419,7 @@ export def umap-reduce [
     "--label-col" $label_col
     ...$cols_flag
   ]
-  let res = python $py_script ...$umap_args | from csv
+  let res = python $py_script ...$umap_args | from csv --infer
   rm -f $tmp_in
   $res
 }
@@ -8457,11 +8430,11 @@ export def umap-reduce [
 Repetir la proyección de 200 vinos con `umap-reduce` produce coordenadas idénticas en una sola llamada declarativa:
 
 ```nu
-let features = open wine-both.csv
+let features = open --raw wine-both.csv | from csv --infer
   | columns
   | where $it not-in ["type" "quality"]
 
-let umap_tbl = open wine-both.csv
+let umap_tbl = open --raw wine-both.csv | from csv --infer
   | first 200
   | umap-reduce --label-col type --cols $features
   | select type quality umap_1 umap_2
@@ -8564,7 +8537,7 @@ Vowpal Wabbit destaca al procesar flujos masivos de millones de variables disper
 Controlamos `/usr/local/bin/lightgbm` directamente desde Nushell sobre las mismas 3.500 observaciones de entrenamiento y 1.398 de prueba de `wine-white.csv` evaluadas previamente con Vowpal Wabbit. Tenga en cuenta un requisito clave de la CLI de LightGBM: mientras que el archivo de entrenamiento contiene tanto las covariables como `quality`, el archivo de prueba suministrado a `task=predict` debe contener estrictamente las once columnas de variables independientes en idéntico orden:
 
 ```nu
-let white = open wine-white.csv
+let white = open --raw wine-white.csv | from csv --infer
 
 let train_w = $white | first 3500
 
@@ -8778,7 +8751,7 @@ export def lgbm-regress [
 Al invocar `lgbm-regress`, evaluamos el modelo y extraemos la jerarquía de variables explicativas en pasos concisos:
 
 ```nu
-let white = open wine-white.csv
+let white = open --raw wine-white.csv | from csv --infer
 
 let train_w = $white | first 3500
 
@@ -9015,9 +8988,10 @@ export def duckdb-ols [
 Examinar todos los predictores en `wine-white.csv` toma ahora un solo comando en la terminal:
 
 ```nu
-open wine-white.csv | duckdb-ols --target quality
+open --raw wine-white.csv
+  | from csv --infer | duckdb-ols --target quality
 
-open wine-white.csv
+open --raw wine-white.csv | from csv --infer
 | duckdb-ols --target quality --predictor alcohol
 ```
 
@@ -9311,7 +9285,7 @@ Cuatro elementos de ingeniería garantizan la estabilidad de `ml_benchmark.py`:
 Invoque `ml_benchmark.py` directamente sobre `wine-both.csv` a través de la entrada estándar antes de usar el comando envoltorio:
 
 ```nu
-open wine-both.csv
+open --raw wine-both.csv | from csv --infer
 | to csv
 | python ml_benchmark.py --target type
 | from json
@@ -9367,9 +9341,10 @@ export def ml-benchmark [
 Evaluar los cinco algoritmos en `wine-both.csv` y sobre la campaña bancaria `banco.csv` (descartando identificadores no predictivos `ID` y `ZIP_cod`) se simplifica a pipelines concisos de una línea:
 
 ```nu
-open wine-both.csv | ml-benchmark --target type
+open --raw wine-both.csv
+  | from csv --infer | ml-benchmark --target type
 
-let banco_bench = open banco.csv
+let banco_bench = open --raw banco.csv | from csv --infer
   | reject ID ZIP_cod
   | ml-benchmark --target prestamo
 
@@ -9536,12 +9511,12 @@ A continuación, examinamos flujos completos y reproducibles con cada una de est
 Ajustamos un ensamble de 100 árboles de decisión sobre atributos fisicoquímicos para clasificar el tipo de vino (`red` frente a `white`), evaluando la concordancia entre clases reales y predichas:
 
 ```nu
-open wine-both.csv
+open --raw wine-both.csv | from csv --infer
 | first 300
-| append (open wine-both.csv | last 300)
+| append (open --raw wine-both.csv | from csv --infer | last 300)
 | to csv
 | smartcore-cli fit-predict --target type --trees 100
-| from csv
+| from csv --infer
 | polars into-df
 | polars group-by actual predicted
 | polars agg [
@@ -9558,11 +9533,11 @@ El pipeline procesa los atributos numéricos en paralelo, entrena los árboles d
 Para explorar la estructura geométrica intrínseca de los datos sin etiquetas, ejecutamos agrupamiento *K-Means* en tres conglomerados sobre predictores continuos:
 
 ```nu
-open wine-both.csv
+open --raw wine-both.csv | from csv --infer
 | first 200
 | to csv
 | linfa-cli kmeans --k 3 --exclude type
-| from csv
+| from csv --infer
 | select cluster fixed_acidity alcohol quality
 | first 5
 ```
@@ -9570,11 +9545,11 @@ open wine-both.csv
 De forma análoga, proyectamos los atributos multivariados en dos componentes ortogonales mediante Análisis de Componentes Principales (*PCA*):
 
 ```nu
-open wine-both.csv
+open --raw wine-both.csv | from csv --infer
 | first 200
 | to csv
 | linfa-cli pca --components 2 --exclude type
-| from csv
+| from csv --infer
 | select pc_1 pc_2 type quality
 | first 5
 ```
@@ -9586,11 +9561,11 @@ Ambos comandos consumen flujos tabulares en CSV y emiten tablas con las nuevas d
 Hugging Face `candle` permite construir tensores en memoria y evaluar la propagación hacia adelante (*forward pass*) de una red neuronal multicapa con capas ocultas y funciones de activación sin inicializar el runtime de Python:
 
 ```nu
-open wine-both.csv
+open --raw wine-both.csv | from csv --infer
 | first 100
 | to csv
 | candle-cli forward-mlp --hidden 16 --classes 2 --exclude type
-| from csv
+| from csv --infer
 | select logit_0 logit_1 quality type
 | first 5
 ```
@@ -9602,11 +9577,11 @@ Los valores `logit_0` y `logit_1` corresponden a las activaciones tensoriales de
 Con el framework `burn`, entrenamos de manera iterativa un perceptrón multicapa para regresión, ajustando los pesos sinápticos mediante descenso de gradiente sobre las calificaciones de calidad sensorial:
 
 ```nu
-open wine-both.csv
+open --raw wine-both.csv | from csv --infer
 | first 200
 | to csv
 | burn-cli train-mlp --target quality
-| from csv
+| from csv --infer
 | select actual predicted quality alcohol
 | first 5
 ```
@@ -9618,23 +9593,23 @@ La tabla resultante contrasta la calificación real del catador frente a la pred
 Finalmente, con `nutorch` realizamos operaciones tensoriales matriciales sobre atributos seleccionados, verificando la estabilidad dimensional y calculando la norma de Frobenius:
 
 ```nu
-open wine-both.csv
+open --raw wine-both.csv | from csv --infer
 | select fixed_acidity volatile_acidity citric_acid alcohol
 | first 5
 | to csv
 | nutorch matmul --eye 4
-| from csv
+| from csv --infer
 ```
 
 Para cuantificar la dispersión y magnitud de la matriz en un único resumen tensorial, invocamos el cálculo de métricas:
 
 ```nu
-open wine-both.csv
+open --raw wine-both.csv | from csv --infer
 | select fixed_acidity volatile_acidity citric_acid alcohol
 | first 100
 | to csv
 | nutorch stats
-| from csv
+| from csv --infer
 ```
 
 Si bien Python (`scikit-learn`, `umap-learn`) y C++ (`lightgbm`, `duckdb`) constituyen hoy los motores más consolidados para el trabajo diario con datos tabulares, dominar las herramientas nativas de Rust prepara al ingeniero estadístico para adoptar pipelines de alto rendimiento sin costo de serialización conforme madure el ecosistema analítico.

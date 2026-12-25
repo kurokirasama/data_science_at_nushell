@@ -48,7 +48,7 @@ pre.numberSource code > span > a:first-child::before
     color: #aaaaaa;
   }
 pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-div.sourceCode
+div.sourceCode, :not(pre) > code.sourceCode
   {  background-color: #ececec; }
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -309,11 +309,11 @@ directorio (<em>basename</em>).</li>
 <code>input.csv</code> usando <code>--colsep ','</code> y
 <code>--header :</code> para referenciar columnas por nombre o posición,
 y convertir la salida de nuevo en una tabla de Nushell:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="bu">input</span>.<span class="bu">csv</span></span>
+<div class="sourceCode" id="cb8"><pre class="sourceCode nu"><code class="sourceCode nu"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> <span class="bu">input</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> <span class="bu">input</span>.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">parallel</span> <span class="at">--colsep</span> <span class="st">&#39;,&#39;</span> <span class="at">--header</span> : <span class="st">&quot;echo {name}:{quantity}&quot;</span> <span class="op">|</span> <span class="bu">lines</span> <span class="op">|</span> <span class="kw">where</span> (<span class="va">$it</span> <span class="op">|</span> <span class="bu">str contains</span> <span class="st">&quot;:&quot;</span>) <span class="op">|</span> <span class="bu">split column</span> <span class="st">&quot;:&quot;</span> nombre cantidad <span class="op">|</span> <span class="kw">collect</span> <span class="op">|</span> <span class="bu">save</span> <span class="at">-f</span> input_parallel.<span class="bu">csv</span></span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> input_parallel.<span class="bu">csv</span></span></code></pre></div>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> input_parallel.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span></code></pre></div>
 <h3 data-number="8.3.2"
 id="controlando-el-número-de-trabajos-concurrentes"><span
 class="header-section-number">8.3.2</span> Controlando el Número de
@@ -447,7 +447,7 @@ lineal/regularizada y clasificación supervisada.</p>
 
   <footer class="reader-footer">
     <span>Ciencia de Datos en la Terminal Linux con Nushell</span>
-    <span>&bull; 24 Noviembre 2026</span>
+    <span>&bull; 25 Diciembre 2026</span>
     <span>&bull; <a href="../">Portal del Curso</a></span>
   </footer>
 

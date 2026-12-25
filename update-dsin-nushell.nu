@@ -45,9 +45,11 @@ export def main [
     return $report
   }
 
-  open --raw $dockerfile
-  | str replace -r 'ARG NUSHELL_VERSION="[^"]+"' $"ARG NUSHELL_VERSION=\"($target_ver)\""
-  | save -f $dockerfile
+  let updated_df = (
+    open --raw $dockerfile
+    | str replace -r 'ARG NUSHELL_VERSION="[^"]+"' $"ARG NUSHELL_VERSION=\"($target_ver)\""
+  )
+  $updated_df | save -f $dockerfile
 
   # Ensure clean /data folders (ch03..ch09 without generated artifacts)
   let setup_script = $"($repo_root)/scripts/setup_data_folders.nu"

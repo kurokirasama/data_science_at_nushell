@@ -24,7 +24,7 @@ $env.config.table.trim = {
 $env.config.hooks.display_output = {|| table }
 $env.config.hooks.env_change.PWD = [
   { |before, after|
-    try { print (ls | sort-by -i type name | grid -ci) }
+    try { print (ls | sort-by -i type name | grid -ci) } catch { $env.LAST_EXIT_CODE = 0 }
   }
 ]
 
@@ -42,8 +42,9 @@ if ($env.LS_COLORS? | is-empty) {
 # =========================================================
 # PROMPT CONFIGURATION
 # =========================================================
-$env.PROMPT_COMMAND = {||
-  let prompt_color = if $env.LAST_EXIT_CODE == 0 or ($env.LAST_EXIT_CODE | is-empty) {
+$env.config.prompt.left = {||
+  let last_exit = $env.LAST_EXIT_CODE? | default 0
+  let prompt_color = if $last_exit == 0 {
     (ansi -e { fg: '#000000' bg: '#00ff00' attr: b })
   } else {
     (ansi -e { fg: '#ffffff' bg: '#ff0000' attr: b })
@@ -58,18 +59,19 @@ $env.PROMPT_COMMAND = {||
   | str join
 }
 
-$env.PROMPT_COMMAND_RIGHT = {||
+$env.config.prompt.right = {||
   [
     (ansi -e { fg: '#00ff00' })
     (char -u e0b3)
-    $"(($env.CMD_DURATION_MS | into float) / 1000 | math round -p 3)s"
+    $"(($env.CMD_DURATION_MS? | default 0 | into float) / 1000 | math round -p 3)s"
     (ansi reset)
   ]
   | str join
 }
 
-$env.PROMPT_INDICATOR = {||
-  let indicator_color = if $env.LAST_EXIT_CODE == 0 or ($env.LAST_EXIT_CODE | is-empty) {
+$env.config.prompt.indicator = {||
+  let last_exit = $env.LAST_EXIT_CODE? | default 0
+  let indicator_color = if $last_exit == 0 {
     (ansi -e { fg: '#00ff00' attr: b })
   } else {
     (ansi -e { fg: '#ff0000' attr: b })

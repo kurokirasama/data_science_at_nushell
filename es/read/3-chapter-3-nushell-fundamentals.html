@@ -48,7 +48,7 @@ pre.numberSource code > span > a:first-child::before
     color: #aaaaaa;
   }
 pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-div.sourceCode
+div.sourceCode, :not(pre) > code.sourceCode
   {  background-color: #ececec; }
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -777,7 +777,7 @@ nushell. Si no existe, no es necesario utilizarlo:</p>
 <div class="sourceCode" id="cb23"><pre
 class="sourceCode nu"><code class="sourceCode nu"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="op">^</span><span class="bu">ls</span></span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> <span class="at">--raw</span> tips.<span class="bu">csv</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span> <span class="op">|</span> <span class="bu">first</span> <span class="dv">5</span></span>
 <span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="bu">uname</span></span></code></pre></div>
 <p>Todo comando nushell que retorna datos lo hará en una tabla, por
@@ -1945,7 +1945,7 @@ separados por tabulaciones o separados por varios espacios, puede usar
 <code>from csv</code>, <code>from tsv</code> o <code>from ssv</code>,
 respectivamente:</p>
 <div class="sourceCode" id="cb80"><pre
-class="sourceCode nu"><code class="sourceCode nu"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;acronym,long\nAPL,A Programming Language&quot;</span> <span class="op">|</span> <span class="bu">from csv</span></span>
+class="sourceCode nu"><code class="sourceCode nu"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;acronym,long\nAPL,A Programming Language&quot;</span> <span class="op">|</span> <span class="bu">from csv</span> <span class="at">--infer</span></span>
 <span id="cb80-2"><a href="#cb80-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb80-3"><a href="#cb80-3" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;name  duration\nonestop.mid  4:06&quot;</span> <span class="op">|</span> <span class="bu">from ssv</span></span>
 <span id="cb80-4"><a href="#cb80-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -2243,12 +2243,10 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb103-1"><a href="#c
 <span id="cb103-2"><a href="#cb103-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb103-3"><a href="#cb103-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Mostrar el reloj mundial para las zonas horarias seleccionadas</span></span>
 <span id="cb103-4"><a href="#cb103-4" aria-hidden="true" tabindex="-1"></a><span class="va">$zones</span> <span class="op">|</span></span>
-<span id="cb103-5"><a href="#cb103-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb103-6"><a href="#cb103-6" aria-hidden="true" tabindex="-1"></a>  <span class="bu">wrap</span> <span class="st">&#39;Zone&#39;</span> <span class="op">|</span></span>
-<span id="cb103-7"><a href="#cb103-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb103-8"><a href="#cb103-8" aria-hidden="true" tabindex="-1"></a>  <span class="bu">upsert</span> Time {<span class="op">|</span><span class="bu">row</span><span class="op">|</span></span>
-<span id="cb103-9"><a href="#cb103-9" aria-hidden="true" tabindex="-1"></a>    (<span class="dt">date</span> <span class="bu">now</span> <span class="op">|</span> <span class="dt">date</span> <span class="bu">to</span><span class="at">-timezone</span> <span class="va">$row.Zone</span> <span class="op">|</span> <span class="bu">format date</span> <span class="st">&#39;%Y.%m.%d %H:%M&#39;</span>)</span>
-<span id="cb103-10"><a href="#cb103-10" aria-hidden="true" tabindex="-1"></a>  }</span></code></pre></div>
+<span id="cb103-5"><a href="#cb103-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">wrap</span> <span class="st">&#39;Zone&#39;</span> <span class="op">|</span></span>
+<span id="cb103-6"><a href="#cb103-6" aria-hidden="true" tabindex="-1"></a>  <span class="bu">upsert</span> Time {<span class="op">|</span><span class="bu">row</span><span class="op">|</span></span>
+<span id="cb103-7"><a href="#cb103-7" aria-hidden="true" tabindex="-1"></a>    (<span class="dt">date</span> <span class="bu">now</span> <span class="op">|</span> <span class="dt">date</span> <span class="bu">to</span><span class="at">-timezone</span> <span class="va">$row.Zone</span> <span class="op">|</span> <span class="bu">format date</span> <span class="st">&#39;%Y.%m.%d %H:%M&#39;</span>)</span>
+<span id="cb103-8"><a href="#cb103-8" aria-hidden="true" tabindex="-1"></a>  }</span></code></pre></div>
 <h2 data-number="3.10" id="trabajando-con-registros-records"><span
 class="header-section-number">3.10</span> Trabajando con Registros
 (records)</h2>
@@ -2264,6 +2262,17 @@ class="sourceCode nu"><code class="sourceCode nu"><span id="cb104-1"><a href="#c
 <span id="cb104-4"><a href="#cb104-4" aria-hidden="true" tabindex="-1"></a>   }</span>
 <span id="cb104-5"><a href="#cb104-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb104-6"><a href="#cb104-6" aria-hidden="true" tabindex="-1"></a><span class="va">$my_record</span> <span class="op">|</span> <span class="bu">update</span> age { <span class="va">$in</span> <span class="op">+</span> <span class="dv">1</span> }</span></code></pre></div>
+<blockquote>
+<p><strong>Novedades en Nushell 0.118.0 (Desestructuración, Fechas con
+Zona Horaria y <code>$in</code> en Streaming):</strong> Las asignaciones
+y <em>closures</em> admiten desestructuración de registros y listas
+(<code>let {$name, $age} = { name: "Ada", age: 36 }</code>), las fechas
+conservan zonas horarias IANA con <code>date diff</code>
+(<code>2025-03-09T12:00[America/New_York] | date diff 2025-03-08T12:00[America/New_York] --largest day</code>),
+y <code>$in</code> de un solo uso se procesa en <em>streaming</em> —
+inserte <code>collect</code> antes de sobrescribir el mismo archivo
+(<code>save --force</code>).</p>
+</blockquote>
 <h3 data-number="3.10.1" id="creando-registros"><span
 class="header-section-number">3.10.1</span> Creando registros</h3>
 <p>Un registro es una colección de cero o más asignaciones de pares
@@ -2633,16 +2642,13 @@ resultado con los cambios elegidos. Se puede escribir el resultado
 usando el comando <code>save</code>:</p>
 <div class="sourceCode" id="cb146"><pre
 class="sourceCode nu"><code class="sourceCode nu"><span id="cb146-1"><a href="#cb146-1" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> edition.<span class="bu">json</span> <span class="op">|</span></span>
-<span id="cb146-2"><a href="#cb146-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb146-3"><a href="#cb146-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">insert</span> next_edition <span class="dv">2025</span> <span class="op">|</span></span>
-<span id="cb146-4"><a href="#cb146-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb146-5"><a href="#cb146-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">append</span> {edition: <span class="dv">2021</span> next_edition: <span class="dv">2023</span>} <span class="op">|</span></span>
-<span id="cb146-6"><a href="#cb146-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb146-7"><a href="#cb146-7" aria-hidden="true" tabindex="-1"></a>  <span class="bu">save</span> <span class="at">-f</span> edition2.<span class="bu">json</span></span>
-<span id="cb146-8"><a href="#cb146-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb146-9"><a href="#cb146-9" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> edition.<span class="bu">json</span></span>
-<span id="cb146-10"><a href="#cb146-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb146-11"><a href="#cb146-11" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> edition2.<span class="bu">json</span></span></code></pre></div>
+<span id="cb146-2"><a href="#cb146-2" aria-hidden="true" tabindex="-1"></a>  <span class="bu">insert</span> next_edition <span class="dv">2025</span> <span class="op">|</span></span>
+<span id="cb146-3"><a href="#cb146-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">append</span> {edition: <span class="dv">2021</span> next_edition: <span class="dv">2023</span>} <span class="op">|</span></span>
+<span id="cb146-4"><a href="#cb146-4" aria-hidden="true" tabindex="-1"></a>  <span class="bu">save</span> <span class="at">-f</span> edition2.<span class="bu">json</span></span>
+<span id="cb146-5"><a href="#cb146-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb146-6"><a href="#cb146-6" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> edition.<span class="bu">json</span></span>
+<span id="cb146-7"><a href="#cb146-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb146-8"><a href="#cb146-8" aria-hidden="true" tabindex="-1"></a><span class="bu">open</span> edition2.<span class="bu">json</span></span></code></pre></div>
 <h3 data-number="3.11.6" id="actualizando-una-columna"><span
 class="header-section-number">3.11.6</span> Actualizando una
 Columna</h3>
@@ -3186,10 +3192,8 @@ su salida a un pipeline de Nushell y procesarla con
 <code>from json</code>:</p>
 <div class="sourceCode" id="cb172"><pre
 class="sourceCode nu"><code class="sourceCode nu"><span id="cb172-1"><a href="#cb172-1" aria-hidden="true" tabindex="-1"></a>ddgr <span class="at">--json</span> <span class="at">-n</span> <span class="dv">3</span> <span class="st">&quot;nushell data science&quot;</span> <span class="op">|</span></span>
-<span id="cb172-2"><a href="#cb172-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb172-3"><a href="#cb172-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">from json</span> <span class="op">|</span></span>
-<span id="cb172-4"><a href="#cb172-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb172-5"><a href="#cb172-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">select</span> title <span class="bu">url</span></span></code></pre></div>
+<span id="cb172-2"><a href="#cb172-2" aria-hidden="true" tabindex="-1"></a>  <span class="bu">from json</span> <span class="op">|</span></span>
+<span id="cb172-3"><a href="#cb172-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">select</span> title <span class="bu">url</span></span></code></pre></div>
 <p>De esta forma, los resultados de búsqueda se convierten
 inmediatamente en una tabla de Nushell, lo que permite filtrarlos con
 <code>where</code>, proyectar columnas con <code>select</code> o
@@ -3443,7 +3447,7 @@ href="https://jeroenjanssens.com/dsatcl/list-of-command-line-tools">https://jero
 
   <footer class="reader-footer">
     <span>Ciencia de Datos en la Terminal Linux con Nushell</span>
-    <span>&bull; 24 Noviembre 2026</span>
+    <span>&bull; 25 Diciembre 2026</span>
     <span>&bull; <a href="../">Portal del Curso</a></span>
   </footer>
 
